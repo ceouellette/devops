@@ -1,0 +1,36 @@
+- hosts: "*"
+  vars:
+    ansible_python_interpreter: /opt/venv/bin/python
+    
+  tasks:
+    - name: Get running containers
+      community.docker.docker_host_info:
+        containers: yes
+      register: docker_info
+
+    - name: Stop running containers
+      community.docker.docker_container:
+        name: "{{ item }}"
+        state: stopped
+        force_kill: true
+      loop: "{{ docker_info.containers | map(attribute='Id') | list }}"
+      when: docker_info.containers | length > 0
+
+    - name: Remove stopped docker containers
+      ansible.builtin.shell: |
+        docker container prune -f
+      when: docker_info.containers | length > 0
+
+    - name: Get details of all images
+      community.docker.docker_host_info:
+        images: yes
+        verbose_output: yes
+      register: image_info
+
+    - name: Remove all images
+      community.docker.docker_image:
+        name: "{{ item }}"
+        state: absent
+        force_absent: true
+      loop: "{{ image_info.images | map(attribute='Id') | list }}"
+      when: image_info.images | length > 0

@@ -1,0 +1,112 @@
+# ADD CADDY IP TO HOMEASSISTANT TRUSTED PROXIES
+# ADD MQTT ADDRESS TO Z2M CONFIG
+# UPDATE MQTT INTEGRATION IN HOMEASSISTANT
+
+- block:
+  - name: Ensure device passthrough lines exist in LXC configs
+    ansible.builtin.lineinfile:
+      path: "/etc/pve/lxc/{{ vmid }}.conf"
+      line: "dev0: /dev/ttyUSB0,gid=20,uid=0"
+      state: present
+    loop: "{{ groups['homeassistant'] }}"
+    loop_control:
+      loop_var: vmid
+    register: task_result
+
+  - name: Restart LXC container
+    ansible.builtin.shell: >
+      pct reboot {{ vmid }}
+    loop: "{{ groups['homeassistant'] }}"
+    loop_control:
+      loop_var: vmid
+    when: task_result is changed
+
+  delegate_to: "{{ groups['hosts'][0] }}"
+  run_once: true
+
+- name: Wait for container return
+  ansible.builtin.wait_for_connection:
+    connect_timeout: 20
+    sleep: 5
+    delay: 5
+    timeout: 300
+  when: task_result is changed
+
+- name: Wait for DNS to resolve ghcr.io
+  command: getent hosts ghcr.io
+  register: dns_check
+  retries: 20
+  delay: 5
+  until: dns_check.rc == 0
+
+- name: Deploy Home Assistant
+  community.docker.docker_container:
+    name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - /mnt/apps/docker/homeassistant/config:/config
+      - /mnt/data/cameras/:/media/cameras
+      - /root/.ssh:/ssh
+      - /etc/localtime:/etc/localtime:ro
+    network_mode: host
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Mosquitto
+  community.docker.docker_container:
+    name: mosquitto
+    image: eclipse-mosquitto
+    ports:
+      - 1883:1883
+    volumes:
+      - /mnt/apps/docker/mosquitto:/mosquitto
+      - /mnt/apps/docker/mosquitto/data:/mosquitto/data
+      - /mnt/apps/docker/mosquitto/log:/mosquitto/log
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Zigbee2MQTT
+  community.docker.docker_container:
+    name: zigbee2mqtt    
+    image: koenkk/zigbee2mqtt
+    ports:
+      - 8344:8080
+    volumes:
+      - /mnt/apps/docker/zigbee2mqtt/data:/app/data
+      - /run/udev:/run/udev:ro
+    env:
+      "TZ": "America/New_York"
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy ESPHome
+  community.docker.docker_container:
+    name: esphome
+    image: ghcr.io/esphome/esphome
+    volumes:
+      - /path/to/esphome/config:/config
+      - /etc/localtime:/etc/localtime:ro
+    network_mode: host
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Music Assistant
+  community.docker.docker_container:
+    name: music-assistant    
+    image: ghcr.io/music-assistant/server
+    volumes:
+      - /mnt/apps/docker/music-assistant/data:/data/
+    env:
+      "LOG_LEVEL": "info"
+    capabilities:
+      - SYS_ADMIN
+      - DAC_READ_SEARCH
+    network_mode: host
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

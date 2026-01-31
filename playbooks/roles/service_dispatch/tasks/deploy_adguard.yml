@@ -1,0 +1,17 @@
+- name: Deploy AdGuard
+  community.docker.docker_container:
+    name: adguardhome
+    image: adguard/adguardhome
+    ports:
+      - 53:53/tcp
+      - 53:53/udp
+      - 3000:3000/tcp
+      - 80:80/tcp
+      - 443:443/tcp
+    volumes:
+      - /mnt/apps/docker/adguardhome/work:/opt/adguardhome/work
+      - /mnt/apps/docker/adguardhome/conf:/opt/adguardhome/conf
+      - /mnt/apps/docker/adguardhome/blacklist.txt:/blacklist.txt
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

@@ -1,0 +1,69 @@
+- block:
+  - name: Ensure device passthrough lines exist in LXC configs
+    ansible.builtin.lineinfile:
+      path: "/etc/pve/lxc/{{ vmid }}.conf"
+      line: "{{ line }}"
+      state: present
+    loop: "{{ groups['cameras'] | product(passthrough_lines) | list }}"
+    loop_control:
+      loop_var: pair
+    vars:
+      passthrough_lines:
+        - "lxc.mount.entry: /dev/dri dev/dri none bind,optional,create=dir"
+        - "lxc.mount.entry: /dev/bus/usb/004 dev/bus/usb/004 none bind,optional,create=dir 0,0"
+      vmid: "{{ pair.0 }}"
+      line: "{{ pair.1 }}"
+    register: task_result
+
+  - name: Restart LXC container
+    ansible.builtin.shell: >
+      pct reboot {{ vmid }}
+    loop: "{{ groups['cameras'] }}"
+    loop_control:
+      loop_var: vmid
+    when: task_result is changed
+
+  delegate_to: "{{ groups['hosts'][0] }}"
+  run_once: true
+
+- name: Wait for container to return
+  ansible.builtin.wait_for_connection:
+    connect_timeout: 20
+    sleep: 5
+    delay: 5
+    timeout: 300
+  when: task_result is changed
+  
+- name: Wait for DNS to resolve ghcr.io
+  command: getent hosts ghcr.io
+  register: dns_check
+  retries: 20
+  delay: 5
+  until: dns_check.rc == 0
+  
+- name: Deploy Frigate
+  community.docker.docker_container:
+    name: frigate    
+    image: ghcr.io/blakeblackshear/frigate:stable
+    ports:
+      - "8971:8971"
+      - "5077:5000" # Internal unauthenticated access. Expose carefully.
+      - "8554:8554" # RTSP feeds
+      - "8555:8555/tcp" # WebRTC over tcp
+      - "8555:8555/udp" # WebRTC over udp
+      - "1984:1984" # go2rtc
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /mnt/apps/docker/frigate/config:/config
+      - /mnt/data/cameras:/media/frigate
+    env:
+      FRIGATE_RTSP_PASSWORD: "{{ frigate_rtsp_password }}"
+      PLUS_API_KEY: "{{ frigate_plus_api_key }}"
+    shm_size: "490MB" # update for your cameras based on calculation at https://docs.frigate.video/frigate/installation/#calculating-required-shm-size
+    devices:
+      - /dev/bus/usb:/dev/bus/usb # Passes the USB Coral, needs to be modified for other versions
+      - /dev/dri/renderD128:/dev/dri/renderD128 # For intel hwaccel, needs to be updated for your hardware
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+        

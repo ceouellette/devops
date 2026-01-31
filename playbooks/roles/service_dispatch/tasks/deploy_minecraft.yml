@@ -1,0 +1,34 @@
+- name: Deploy Crafty
+  community.docker.docker_container:
+    name: crafty_container
+    image: registry.gitlab.com/crafty-controller/crafty-4
+    ports:
+      - 8487:8443 # HTTPS
+      - 8122:8123 # DYNMAP
+      - 8121:8124 # DYNMAP
+      - 19132:19132/udp # BEDROCK
+      - 24454:24454/udp # VOICE CHAT
+      - 25500-25600:25500-25600 # MC SERV PORT RANGE
+    volumes:
+      - /mnt/apps/docker/crafty/backups:/crafty/backups
+      - /mnt/apps/docker/crafty/logs:/crafty/logs
+      - /mnt/apps/docker/crafty/servers:/crafty/servers
+      - /mnt/apps/docker/crafty/config:/crafty/app/config
+      - /mnt/apps/docker/crafty/import:/crafty/import
+    env:
+      TZ: America/New_York
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Crafty Reverse Proxy
+  community.docker.docker_container:
+    name: craftyreverseproxy
+    image: andreicerbulescu/craftyreverseproxy
+    ports:
+      - 3620:3620
+    volumes:
+      - /mnt/apps/docker/craftyreverseproxy:/craftyproxy
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

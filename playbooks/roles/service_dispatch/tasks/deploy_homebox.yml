@@ -1,0 +1,15 @@
+- name: Deploy Homebox
+  community.docker.docker_container:
+    name: homebox
+    image: ghcr.io/hay-kot/homebox
+    ports:
+      - 3155:7745
+    volumes:
+      - /mnt/apps/docker/homebox:/data/
+    env:
+      "HBOX_LOG_LEVEL": "info"
+      "HBOX_LOG_FORMAT": "text"
+      "HBOX_WEB_MAX_UPLOAD_SIZE": "10"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

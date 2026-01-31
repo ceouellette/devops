@@ -1,0 +1,5 @@
+- name: Gather services
+  hosts: lxcs
+  gather_facts: false
+  roles:
+    - service_dispatch

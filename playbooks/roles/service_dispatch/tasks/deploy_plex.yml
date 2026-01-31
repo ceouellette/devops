@@ -1,0 +1,33 @@
+- name: Deploy Plex
+  community.docker.docker_container:
+    name: plex
+    image: plexinc/pms-docker
+    ports:
+      - 32493:32400
+    volumes:
+      - /mnt/apps/docker/plex/config:/config
+      - /mnt/data/media/tv:/tv
+      - /mnt/data/media/movies:/movies
+      - /mnt/data/media/music:/music
+      - /mnt/data/media/audiobooks:/audiobooks
+    env:
+      TZ: America/New_York
+      PLEX_CLAIM: "{{ plex_claim }}"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Tautulli
+  community.docker.docker_container:
+    name: tautulli
+    image: lscr.io/linuxserver/tautulli
+    ports:
+      - 8181:8181
+    volumes:
+      - /mnt/apps/docker/tautulli/config:/config
+      - /mnt/apps/docker/tautulli/logs:/logs
+    env:
+      TZ: America/New_York
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

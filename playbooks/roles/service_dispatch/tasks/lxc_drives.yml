@@ -1,0 +1,19 @@
+- block:
+  - name: Mount apps
+    ansible.builtin.shell:
+      cmd: pct set {{ vmid }} -mp0 "/The_Curio_Shop/apps",mp="/mnt/apps"
+    loop: "{{ groups[target_group] }}"
+    loop_control:
+      loop_var: vmid
+    when: "'apps_mounted' in group_names"
+
+  - name: Mount data
+    ansible.builtin.shell:
+      cmd: pct set {{ vmid }} -mp1 "/The_Curio_Shop/data",mp="/mnt/data"
+    loop: "{{ groups[target_group] }}"
+    loop_control:
+      loop_var: vmid
+    when: "'data_mounted' in group_names"
+
+  delegate_to: "{{ groups['hosts'][0] }}"
+  run_once: true

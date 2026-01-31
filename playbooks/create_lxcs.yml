@@ -1,0 +1,306 @@
+- name: Check if base LXC exists
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Get info about VMID 100
+      community.proxmox.proxmox_vm_info:
+        api_host: "{{ pm_host }}"
+        api_token_id: "{{ pm_token_id }}"
+        api_token_secret: "{{ pm_token_secret }}"
+        api_user: "{{ pm_user }}"
+        node: pve
+        vmid: 100
+      register: vm_info
+      failed_when: false
+
+    - name: Set fact if base LXC is missing
+      ansible.builtin.set_fact:
+        base_lxc_missing: "{{ vm_info.proxmox_vms | default([]) | length == 0 }}"
+
+- name: Create Base LXC
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - block:
+      - name: Download proxmox appliance container template
+        community.proxmox.proxmox_template:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          storage: local
+          content_type: vztmpl
+          template: debian-12-standard_12.12-1_amd64.tar.zst
+
+      - name: Create base LXC
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          vmid: 100
+          password: "{{ pm_container_base_password }}"
+          pubkey: "{{ pubkey_to_add }}"
+          hostname: container-base
+          ostemplate: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+          disk: local-lvm:8
+          netif:
+            net0: "name=eth0,bridge=vmbr0,gw=192.168.86.1,ip=192.168.86.100/24"
+          cores: 1
+          memory: 512
+          swap: 512
+          state: present
+
+      - name: Wait for container creation
+        ansible.builtin.wait_for:
+          timeout: 20
+
+      - name: Start base LXC
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          vmid: 100
+          state: started
+
+      - name: Add new host to in-memory group
+        ansible.builtin.add_host:
+          hostname: 192.168.86.100
+          groups: containerbase
+
+      - name: Wait for SSH to come up on new LXC
+        wait_for:
+          host: 192.168.86.100
+          port: 22
+          delay: 5
+          timeout: 120
+
+      when: hostvars['localhost'].base_lxc_missing
+
+- name: Make python venv
+  hosts: containerbase
+  vars:
+    ansible_python_interpreter: /bin/python3
+
+  tasks:
+    - block:
+      - name: Add temporary Cloudflare DNS provider
+        ansible.builtin.lineinfile:
+          path: "/etc/resolv.conf"
+          line: "nameserver 1.1.1.1"
+          state: present
+
+      - name: Wait for internet connectivity
+        ansible.builtin.command: ping -c 1 deb.debian.org
+        register: ping_result
+        retries: 10
+        delay: 5
+        until: ping_result.rc == 0
+        changed_when: false
+
+      - name: Update and upgrade
+        ansible.builtin.apt:
+          update_cache: yes
+          upgrade: yes
+
+      - name: Install common packages
+        ansible.builtin.apt:
+          name:
+            - python3-pip
+            - python3-venv
+            - tmux
+            - vim
+          state: present
+
+      - name: Create virtualenv
+        ansible.builtin.command:
+          cmd: python3 -m venv /opt/venv
+      when: hostvars['localhost'].base_lxc_missing
+
+- name: Install common utils
+  hosts: containerbase
+
+  tasks:
+    - block:
+      - name: Install Docker
+        block:
+          - name: Download Docker install script
+            ansible.builtin.get_url:
+              url: https://get.docker.com
+              dest: /tmp/get-docker.sh
+          - name: Execute Docker install script
+            ansible.builtin.command:
+              cmd: sh /tmp/get-docker.sh
+
+      - name: Install Tailscale
+        block:
+          - name: Download Tailscale install script
+            ansible.builtin.get_url:
+              url: https://tailscale.com/install.sh
+              dest: /tmp/get-tailscale.sh
+          - name: Execute Tailscale install script
+            ansible.builtin.command:
+              cmd: sh /tmp/get-tailscale.sh
+
+      - name: Pip install Docker SDK
+        ansible.builtin.pip:
+          name: 
+            - docker
+            - proxmoxer
+          virtualenv: /opt/venv
+          virtualenv_python: python3
+
+      - name: Remove temporary Cloudflare DNS provider
+        ansible.builtin.lineinfile:
+          path: "/etc/resolv.conf"
+          line: "nameserver 1.1.1.1"
+          state: absent
+      when: hostvars['localhost'].base_lxc_missing
+
+- name: Configure Tailscale device passthrough
+  hosts: hosts
+
+  tasks:
+    - block:
+      - name: Ensure device passthrough lines exist in LXC configs
+        ansible.builtin.lineinfile:
+          path: "/etc/pve/lxc/100.conf"
+          line: "{{ item }}"
+          state: present
+        loop:
+          - "lxc.cgroup2.devices.allow: c 10:200 rwm"
+          - "lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file"
+          - "features: keyctl=1,nesting=1"
+      when: hostvars['localhost'].base_lxc_missing
+
+- name: Convert base LXC to template
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - block:
+      - name: Shutdown base
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          vmid: 100
+          hostname: container-base
+          state: stopped
+
+      - name: Convert base to template
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          vmid: 100
+          hostname: container-base
+          state: template
+      when: hostvars['localhost'].base_lxc_missing
+
+- name: Clone LXCs and populate inventory
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - block: 
+      - name: Clone LXC
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          clone: 100
+          vmid: "{{ item.value.vmid }}"
+          hostname: "{{ item.key }}"
+          pubkey: "{{ pubkey_to_add }}"
+          storage: local-lvm
+          cores: 1
+          memory: 512
+          swap: 512
+          unprivileged: true
+          onboot: true
+          state: present
+        loop: "{{ services | dict2items }}"
+
+      - name: Set IP and update resources
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          vmid: "{{ item.value.vmid }}"
+          hostname: "{{ item.key }}"
+          # disk_volume:
+          #   storage: local-lvm
+          #   size: "{{ item.value.disk_size }}"
+          cores: "{{ item.value.cores }}"
+          memory: "{{ item.value.ram }}"
+          swap: "{{ item.value.swap }}"
+          netif:
+            net0: "name=eth0,bridge=vmbr0,gw=192.168.86.1,ip={{ item.value.ip }}/24"
+          update: true
+        loop: "{{ services | dict2items }}"
+
+      - block:
+        - name: Resize bootdisk
+          ansible.builtin.shell: >
+            pct resize {{ service.value.vmid }} rootfs {{ service.value.disk_size }}
+          loop: "{{ services | dict2items }}"
+          loop_control:
+            loop_var: service
+          register: pct_resize
+          failed_when:
+            - pct_resize.rc != 0
+            - "'disk is already at specified size' not in pct_resize.stderr"
+          changed_when:
+            - "'disk is already at specified size' not in pct_resize.stderr"
+      
+        delegate_to: "{{ groups['hosts'][0] }}"
+        run_once: true
+
+      - name: Start LXCs
+        community.proxmox.proxmox:
+          api_host: "{{ pm_host }}"
+          api_token_id: "{{ pm_token_id }}"
+          api_token_secret: "{{ pm_token_secret }}"
+          api_user: "{{ pm_user }}"
+          node: pve
+          vmid: "{{ item.value.vmid }}"
+          hostname: "{{ item.key }}"
+          state: started
+        loop: "{{ services | dict2items }}"
+
+      - name: Write Ansible hosts file
+        template:
+          src: ../inventory/hosts.j2
+          dest: ../inventory/hosts
+          mode: "0644"
+
+    - name: Wait for SSH to come up on clones
+      wait_for:
+        host: "{{ item.value.ip }}"
+        port: 22
+        delay: 5
+        timeout: 300
+      loop: "{{ services | dict2items }}"
+
+- name: Connect LXCs to Tailscale
+  hosts: lxcs
+  gather_facts: false
+  tasks:
+  - name: Authenticate using auth_key
+    ansible.builtin.shell:
+      cmd: "tailscale up --auth-key={{ tailscale_auth_key }}"

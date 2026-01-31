@@ -1,0 +1,68 @@
+- name: Deploy Restic Backup
+  community.docker.docker_container:
+    name: restic
+    image: mazzolino/restic
+    volumes:
+      - /mnt/data/backups:/restic
+      - /mnt/data/backups/tmp-for-restore:/tmp-for-restore
+      - /mnt/apps:/mnt/volumes/apps:ro
+      - /mnt/data/cameras:/mnt/volumes/data/cameras:ro
+      - /mnt/data/downloads:/mnt/volumes/data/downloads:ro
+      - /mnt/data/media:/mnt/volumes/data/media:ro
+      - /mnt/data/torrents:/mnt/volumes/data/torrents:ro
+    env:
+      "RUN_ON_STARTUP": "false" #change as you wish
+      "BACKUP_CRON": "0 */12 * * *" #this is twice daily, i.e., every 12 hours
+      "RESTIC_REPOSITORY": "/restic"
+      "RESTIC_PASSWORD": "{{ restic_password }}"
+      "RESTIC_BACKUP_SOURCES": "/mnt/volumes"
+      "RESTIC_COMPRESSION": "auto"
+      "RESTIC_BACKUP_ARGS": >-
+        --tag restic-proxmox
+        --verbose
+      "RESTIC_FORGET_ARGS": >- #change as required
+        --keep-last 4
+        --keep-daily 7
+        --keep-weekly 4
+        --keep-monthly 12
+        --group-by paths,tags
+      "TZ": "America/New_York"
+    security_opts:
+      - no-new-privileges:true
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Restic Prune
+  community.docker.docker_container:
+    name: restic-prune
+    image: mazzolino/restic
+    env:
+      "RUN_ON_STARTUP": "true"
+      "PRUNE_CRON": "0 0 4 * * *"
+      "RESTIC_REPOSITORY": "/restic"
+      "RESTIC_PASSWORD": "{{ restic_password }}"
+      "TZ": "America/New_York"
+    security_opts:
+      - no-new-privileges:true
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Restic Check
+  community.docker.docker_container:
+    name: restic-check
+    image: mazzolino/restic
+    env:
+      RUN_ON_STARTUP: "false"
+      CHECK_CRON: "0 15 5 * * *"
+      RESTIC_CHECK_ARGS: >-
+        --read-data-subset=10%
+      RESTIC_REPOSITORY: "/restic"
+      RESTIC_PASSWORD: "{{ restic_password }}"
+      TZ: "America/New_York"
+    security_opts:
+      - no-new-privileges:true
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

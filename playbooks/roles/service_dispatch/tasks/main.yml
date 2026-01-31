@@ -1,0 +1,11 @@
+- name: Mount drives for containers
+  include_tasks: lxc_drives.yml
+  vars:
+    target_group: "{{ item.key }}"
+  when: item.key in group_names
+  loop: "{{ services | dict2items }}"
+
+- name: Deploy Container service_dispatch
+  include_tasks: "deploy_{{ item.key }}.yml"
+  when: item.key in group_names
+  loop: "{{ services | dict2items | selectattr('key', 'in', group_names) | list }}"

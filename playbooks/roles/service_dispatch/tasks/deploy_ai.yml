@@ -1,0 +1,94 @@
+# Update the value of OLLAMA_API_BASE_URL with Tailscale IP
+
+- name: Deploy Ollama Server
+  community.docker.docker_container:
+    name: ollama-server
+    image: ollama/ollama
+    ports:
+      - 11434:11434
+    volumes:
+      - /mnt/apps/docker/ollama:/root/.ollama
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Ollama Web UI
+  community.docker.docker_container:
+    name: ollama-webui
+    image: ghcr.io/ollama-webui/ollama-webui:main
+    ports:
+      - 3010:8080
+    volumes:
+      - /mnt/apps/docker/ollama/webui:/app/backend/data
+    env:
+      "OLLAMA_API_BASE_URL": "http://100.97.255.7:11434/api"
+    etc_hosts:
+      host.docker.internal: host-gateway
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+    
+- name: Deploy Piper
+  community.docker.docker_container:
+    name: piper
+    image: lscr.io/linuxserver/piper
+    ports:
+      - 10200:10200
+    volumes:
+      - /mnt/apps/docker/piper/config:/config
+    env:
+      "PUID": "1000"
+      "PGID": "1000"
+      "TZ": "America/New_York"
+      "PIPER_VOICE": "en_US-ryan-medium"
+      "PIPER_LENGTH": "1.0"
+      "PIPER_NOISE": "0.667"
+      "PIPER_NOISEW": "0.333"
+      "PIPER_SPEAKER": "0"
+      "PIPER_PROCS": "1"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Whisper
+  community.docker.docker_container:
+    name: faster-whisper
+    image: lscr.io/linuxserver/faster-whisper
+    ports:
+      - 10300:10300
+    volumes:
+      - /mnt/apps/docker/whisper/data:/config
+    env:
+      "PUID": "1000"
+      "PGID": "1000"
+      "TZ": "America/New_York"
+      "WHISPER_MODEL": "tiny-int8"
+      "WHISPER_BEAM": "1"
+      "WHISPER_LANG": "en"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Speaches
+  community.docker.docker_container:
+    name: speaches
+    image: ghcr.io/speaches-ai/speaches:latest-cuda
+    ports:
+      - 8677:8000
+    volumes:
+      - /mnt/apps/docker/speaches/hugging_face_cache:/root/.cache/huggingface/hub
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Openwakeword
+  community.docker.docker_container:
+    name: openwakeword
+    image: rhasspy/wyoming-openwakeword
+    ports:
+      - 10400:10400
+    volumes:
+      - /mnt/apps/docker/openwakeword/config:/config
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

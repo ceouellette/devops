@@ -1,0 +1,16 @@
+- name: Remove LXCs
+  hosts: hosts
+  gather_facts: false
+
+  tasks:
+    - name: Remove LXCs
+      community.proxmox.proxmox:
+        api_host: "{{ pm_host }}"
+        api_token_id: "{{ pm_token_id }}"
+        api_token_secret: "{{ pm_token_secret }}"
+        api_user: "{{ pm_user }}"
+        node: pve
+        vmid: "{{ item.value.vmid }}"
+        state: absent
+        force: true
+      loop: "{{ services | dict2items }}"

@@ -1,0 +1,58 @@
+- name: Deploy Immich Postgres
+  community.docker.docker_container:
+    name: immich_postgres
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0
+    ports:
+      - 5432:5432
+    volumes:
+      - /mnt/apps/docker/immich/postgres:/var/lib/postgresql/data
+    env:
+      POSTGRES_PASSWORD: "{{ immich_postgres_password }}"
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: '--data-checksums'
+      DB_STORAGE_TYPE: 'HDD'
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Immich Redis
+  community.docker.docker_container:
+    name: immich_redis
+    image: docker.io/redis:6.2-alpine@sha256:e3b17ba9479deec4b7d1eeec1548a253acc5374d68d3b27937fcfe4df8d18c7e
+    ports:
+      - 6379:6379
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Immich Server
+  community.docker.docker_container:
+    name: immich_server
+    image: ghcr.io/immich-app/immich-server:release
+    ports:
+      - 2283:2283
+    volumes:
+      - /mnt/data/media/library:/usr/src/app/upload
+      - /etc/localtime:/etc/localtime:ro
+    env:
+      UPLOAD_LOCATION: "/mnt/data/media/library"
+      DB_DATA_LOCATION: "/mnt/apps/docker/immich/postgres"
+      DB_HOSTNAME: 100.81.188.38
+      REDIS_HOSTNAME: 100.81.188.38
+      DB_PASSWORD: "{{ immich_postgres_password }}"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Immich Machine Learning
+  community.docker.docker_container:
+    name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:release
+    ports:
+      - 3003:3003
+    volumes:
+      - /mnt/apps/docker/immich/cache:/cache
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

@@ -1,0 +1,14 @@
+- name: Deploy Homepage
+  community.docker.docker_container:
+    name: homepage    
+    image: ghcr.io/gethomepage/homepage
+    ports:
+      - 3223:3000
+    volumes:
+      - /mnt/apps/docker/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    env:
+      HOMEPAGE_ALLOWED_HOSTS: "{{ homepage_domain }}"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

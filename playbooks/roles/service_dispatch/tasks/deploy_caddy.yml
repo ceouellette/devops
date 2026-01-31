@@ -1,0 +1,71 @@
+
+- name: Build Caddy image
+  community.docker.docker_image:
+    name: caddy-cloudflare:latest
+    source: build
+    build:
+      path: /mnt/apps/docker/caddy
+
+- name: Get Tailscale IPs
+  ansible.builtin.shell: |
+    tailscale status | grep -oP '^(\d{1,3}(?:\.\d{1,3}){3})\s+(\S+)'
+  register: tailscale_status
+
+- name: Parse and combine output into host_entries
+  ansible.builtin.set_fact:
+    host_entries: "{{ host_entries | default({}) | combine({ (host.split()[1]): host.split()[0] }) }}"
+  loop: "{{ tailscale_status.stdout_lines }}"
+  loop_control:
+    loop_var: host
+
+- name: Deploy Caddy
+  community.docker.docker_container:
+    name: caddy
+    image: caddy-cloudflare:latest
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - /mnt/apps/docker/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - /mnt/apps/docker/caddy/data:/data
+      - /mnt/apps/docker/caddy/config:/config
+    env: 
+      CLOUDFLARE_KEY: "{{ cloudflare_key }}"
+      ADGUARD_ADDRESS: "{{ host_entries.get('adguard', '192.168.86.100') }}:80"
+      HOMEPAGE_ADDRESS: "{{ host_entries.get('homepage', '192.168.86.100') }}:3223"
+      HOMEASSISTANT_ADDRESS: "{{ host_entries.get('homeassistant', '192.168.86.100') }}:8123"
+      Z2M_ADDRESS: "{{ host_entries.get('homeassistant', '192.168.86.100') }}:8344"
+      ESPHOME_ADDRESS: "{{ host_entries.get('homeassistant', '192.168.86.100') }}:6052"
+      MUSICASSISTANT_ADDRESS: "{{ host_entries.get('homeassistant', '192.168.86.100') }}:8095"
+      NAVIDROME_ADDRESS: "{{ host_entries.get('music', '192.168.86.100') }}:5493"
+      FEISHIN_ADDRESS: "{{ host_entries.get('music', '192.168.86.100') }}:9344"
+      BEETS_ADDRESS: "{{ host_entries.get('music', '192.168.86.100') }}:8345"
+      PROXMOX_ADDRESS: "{{ host_entries.get('pve', '192.168.86.100') }}:8006"
+      FILEBROWSER_ADDRESS: "{{ host_entries.get('files', '192.168.86.100') }}:8452"
+      SEAFILE_ADDRESS: "{{ host_entries.get('files', '192.168.86.100') }}:10765"
+      BACKUPS_ADDRESS: "{{ host_entries.get('backups', '192.168.86.100') }}:5572"
+      IMMICH_ADDRESS: "{{ host_entries.get('immich', '192.168.86.100') }}:2283"
+      QBITTORRENT_ADDRESS: "{{ host_entries.get('downloads', '192.168.86.100') }}:8036"
+      MYLAR_ADDRESS: "{{ host_entries.get('downloads', '192.168.86.100') }}:8446"
+      LIDARR_ADDRESS: "{{ host_entries.get('downloads', '192.168.86.100') }}:8686"
+      LIDATUBE_ADDRESS: "{{ host_entries.get('downloads', '192.168.86.100') }}:4930"
+      SONOBARR_ADDRESS: "{{ host_entries.get('downloads', '192.168.86.100') }}:5020"
+      METUBE_ADDRESS: "{{ host_entries.get('downloads', '192.168.86.100') }}:8331"
+      STORYTELLER_ADDRESS: "{{ host_entries.get('books', '192.168.86.100') }}:8001"
+      KOMGA_ADDRESS: "{{ host_entries.get('books', '192.168.86.100') }}:8453"
+      AUDIOBOOKSHELF_ADDRESS: "{{ host_entries.get('books', '192.168.86.100') }}:13378"
+      JELU_ADDRESS: "{{ host_entries.get('books', '192.168.86.100') }}:11292"
+      WBO_ADDRESS: "{{ host_entries.get('wbo', '192.168.86.100') }}:6723"
+      PLEX_ADDRESS: "{{ host_entries.get('plex', '192.168.86.100') }}:32493"
+      TAUTULLI_ADDRESS: "{{ host_entries.get('plex', '192.168.86.100') }}:8181"
+      OLLAMA_ADDRESS: "{{ host_entries.get('ai', '192.168.86.100') }}:3010"
+      WHISPER_ADDRESS: "{{ host_entries.get('ai', '192.168.86.100') }}:8677"
+      FRIGATE_ADDRESS: "{{ host_entries.get('cameras', '192.168.86.100') }}:8971"
+      ACTUALBUDGET_ADDRESS: "{{ host_entries.get('budget', '192.168.86.100') }}:5006"
+      HOMEBOX_ADDRESS: "{{ host_entries.get('homebox', '192.168.86.100') }}:3155"
+      CRAFTYCONTROLLER_ADDRESS: "https://{{ host_entries.get('minecraft', '192.168.86.100') }}:8487"
+      BLUEMAP_ADDRESS: "{{ host_entries.get('minecraft', '192.168.86.100') }}:8122"
+      DYNMAP_ADDRESS: "{{ host_entries.get('minecraft', '192.168.86.100') }}:8121"
+    restart_policy: always
+    container_default_behavior: no_defaults

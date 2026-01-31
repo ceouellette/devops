@@ -1,0 +1,74 @@
+- name: Deploy Filebrowser
+  community.docker.docker_container:
+    name: filebrowser    
+    image: hurlenko/filebrowser
+    ports:
+      - 8452:8080
+    volumes:
+      - /mnt/data:/data/data
+      - /mnt/apps:/data/apps
+      - /mnt/apps/docker/filebrowser/config:/config
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+# - name: Create Seafile network
+#   community.docker.docker_network:
+#     name: seafile-net
+
+- name: Deploy Seafile DB
+  community.docker.docker_container:
+    name: seafile-mysql
+    image: mariadb:10.11
+    ports:
+      - 3306:3306
+    volumes:
+      - /mnt/apps/docker/seafile/mysql/db:/var/lib/mysql
+    env:
+      MYSQL_ROOT_PASSWORD: "{{ seafile_db_password }}"
+      MYSQL_LOG_CONSOLE: "true"
+      MARIADB_AUTO_UPGRADE: "1"
+    # networks:
+    #   - name: seafile-net
+    # network_mode: default
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+# - name: Deploy Seafile Memcached
+#   community.docker.docker_container:
+#     name: seafile-memcached   
+#     image: memcached:1.6.18
+#     entrypoint:
+#       - memcached -m 256
+#     # networks:
+#     #   - name: seafile-net
+#     # network_mode: default
+#     restart_policy: always
+#     container_default_behavior: no_defaults
+
+- name: Deploy Seafile
+  community.docker.docker_container:
+    name: seafile
+    image: seafileltd/seafile-mc:11.0-latest
+    ports:
+      - 5654:443
+      - 10765:80
+    volumes:
+      - /mnt/apps/docker/seafile/data:/shared
+      - /mnt/apps/docker/seafile/mysql/db:/var/lib/mysql
+    env:
+      DB_HOST: "100.98.244.75:3306"
+      DB_ROOT_PASSWD: "{{ seafile_db_password }}"
+      TIME_ZONE: "America/New_York"
+      SEAFILE_ADMIN_EMAIL: "{{ seafile_admin_email }}"
+      SEAFILE_ADMIN_PASSWORD: "{{ seafile_admin_password }}"
+      # SEAFILE_SERVER_LETSENCRYPT: "false"
+      # SEAFILE_SERVER_PROTOCOL: "https"
+      # SEAFILE_SERVER_HOSTNAME: "{{ seafile_server_hostname }}"
+    # networks:
+    #   - name: seafile-net
+    # network_mode: default
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

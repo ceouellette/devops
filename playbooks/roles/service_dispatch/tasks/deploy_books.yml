@@ -1,0 +1,64 @@
+- name: Deploy Komga
+  community.docker.docker_container:
+    name: komga
+    image: gotson/komga
+    ports:
+      - 8453:25600
+    volumes:
+      - /mnt/apps/docker/komga/config:/config
+      - /mnt/data/media/comics:/comics
+      - /mnt/data/media/webtoons:/webtoons
+      - /mnt/data/media/books:/books
+    env:
+      "TZ": "America/New_York"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Jelu
+  community.docker.docker_container:
+    name: jelu
+    image: wabayang/jelu
+    ports:
+      - 11292:11111
+    volumes:
+      - /mnt/apps/docker/jelu/config:/config
+      - /mnt/apps/docker/jelu/database:/database
+      - /mnt/apps/docker/jelu/files/images:/files/images
+      - /mnt/apps/docker/jelu/files/imports:/files/imports
+      - /etc/timezone:/etc/timezone:ro
+    env:
+      "JELU_METADATA_CALIBRE_PATH": "/usr/bin/fetch-ebook-metadata"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Audiobookshelf
+  community.docker.docker_container:
+    name: audiobookshelf    
+    image: ghcr.io/advplyr/audiobookshelf
+    ports:
+      - 13378:80
+    volumes:
+      - /mnt/apps/docker/audiobookshelf/config:/config
+      - /mnt/apps/docker/audiobookshelf/metadata:/metadata
+      - /mnt/data/media/audiobooks:/audiobooks
+      - /mnt/data/media/podcasts:/podcasts
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Storyteller
+  community.docker.docker_container:
+    name: storyteller
+    image: registry.gitlab.com/storyteller-platform/storyteller
+    ports:
+      - 8001:8001
+    volumes:
+      - /mnt/apps/docker/Storyteller:/data:rw
+      - /mnt/data/media/Storyteller:/library:rw
+    env:
+      "STORYTELLER_SECRET_KEY": "{{ storyteller_secret_key }}"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

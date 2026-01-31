@@ -1,0 +1,226 @@
+ansible_python_interpreter: /opt/venv/bin/python
+
+pm_host: 
+pm_token_id: 
+pm_token_secret: 
+pm_user: 
+
+services:
+  adguard:
+    vmid: 101
+    ip: 192.168.86.101
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  ai:
+    vmid: 102
+    ip: 192.168.86.102
+    apps_mounted: true
+    data_mounted: false
+    cores: 8
+    ram: 8192
+    swap: 1024
+    disk_size: 40G
+
+  backups:
+    vmid: 103
+    ip: 192.168.86.103
+    apps_mounted: true
+    data_mounted: true
+    cores: 2
+    ram: 1024
+    swap: 512
+    disk_size: 8G
+
+  books:
+    vmid: 104
+    ip: 192.168.86.104
+    apps_mounted: true
+    data_mounted: true
+    cores: 2
+    ram: 4096
+    swap: 512
+    disk_size: 16G
+
+  budget:
+    vmid: 105
+    ip: 192.168.86.105
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  caddy:
+    vmid: 106
+    ip: 192.168.86.106
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 10G
+
+  cameras:
+    vmid: 107
+    ip: 192.168.86.107
+    apps_mounted: true
+    data_mounted: true
+    cores: 6
+    ram: 6144
+    swap: 1024
+    disk_size: 16G
+
+  downloads:
+    vmid: 108
+    ip: 192.168.86.108
+    apps_mounted: true
+    data_mounted: true
+    cores: 2
+    ram: 1024
+    swap: 1024
+    disk_size: 8G
+
+  files:
+    vmid: 109
+    ip: 192.168.86.109
+    apps_mounted: true
+    data_mounted: true
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  homeassistant:
+    vmid: 110
+    ip: 192.168.86.110
+    apps_mounted: true
+    data_mounted: true
+    cores: 2
+    ram: 1536
+    swap: 512
+    disk_size: 24G
+
+  homebox:
+    vmid: 111
+    ip: 192.168.86.111
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  homepage:
+    vmid: 112
+    ip: 192.168.86.112
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  immich:
+    vmid: 113
+    ip: 192.168.86.113
+    apps_mounted: true
+    data_mounted: true
+    cores: 4
+    ram: 4096
+    swap: 1024
+    disk_size: 24G
+
+  minecraft:
+    vmid: 114
+    ip: 192.168.86.114
+    apps_mounted: true
+    data_mounted: false
+    cores: 9
+    ram: 10240
+    swap: 512
+    disk_size: 8G
+
+  music:
+    vmid: 115
+    ip: 192.168.86.115
+    apps_mounted: true
+    data_mounted: true
+    cores: 2
+    ram: 1024
+    swap: 512
+    disk_size: 8G
+
+  plex:
+    vmid: 116
+    ip: 192.168.86.116
+    apps_mounted: true
+    data_mounted: true
+    cores: 1
+    ram: 1024
+    swap: 512
+    disk_size: 8G
+
+  phones:
+    vmid: 117
+    ip: 192.168.86.117
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  wbo:
+    vmid: 118
+    ip: 192.168.86.118
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  wireguard:
+    vmid: 119
+    ip: 192.168.86.119
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+pubkey_to_add: 
+pm_container_base_password: 
+cloudflare_key: 
+tailscale_auth_key: 
+restic_password: 
+storyteller_secret_key: 
+frigate_rtsp_password: 
+frigate_plus_api_key: 
+gluetun_wireguard_priv_key: 
+gluetun_wireguard_addresses: 
+immich_postgres_password: 
+seafile_db_password: 
+seafile_admin_email: 
+seafile_admin_password: 
+seafile_server_hostname: 
+plex_claim: 
+homepage_domain: 
+navidrome_url: 
+navidrome_user: 
+navidrome_password: 
+lidarr_address: 
+lidarr_api_key: 
+sonobarr_secret: 
+listenbrainz_user: 
+lastfm_apikey: 
+lastfm_secret: 
+spotify_client_id: 
+spotify_client_secret: 

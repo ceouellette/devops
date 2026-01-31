@@ -1,0 +1,11 @@
+- name: Deploy Whiteboard
+  community.docker.docker_container:
+    name: wbo
+    image: lovasoa/wbo
+    ports:
+      - 6723:80
+    volumes:
+      - /mnt/apps/docker/wbo/boards:/opt/app/server-data
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

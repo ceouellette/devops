@@ -1,0 +1,25 @@
+[hosts]
+{{ pm_host }}
+
+[lxcs]
+{% for name, svc in services.items() %}
+{{ svc.vmid }} ansible_host={{ svc.ip }}
+{% endfor %}
+
+[apps_mounted]
+{% for name, svc in services.items() if svc.apps_mounted %}
+{{ svc.vmid }} ansible_host={{ svc.ip }}
+{% endfor %}
+
+[data_mounted]
+{% for name, svc in services.items() if svc.data_mounted %}
+{{ svc.vmid }} ansible_host={{ svc.ip }}
+{% endfor %}
+
+; -----------------------------
+
+{% for name, svc in services.items() %}
+[{{ name }}]
+{{ svc.vmid }} ansible_host={{ svc.ip }}
+
+{% endfor %}
