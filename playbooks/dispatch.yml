@@ -1,5 +1,5 @@
 - name: Gather services
-  hosts: lxcs
+  hosts: "{{ variable_host | default('lxcs') }}"
   gather_facts: false
   roles:
     - service_dispatch

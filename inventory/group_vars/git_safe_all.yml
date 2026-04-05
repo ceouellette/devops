@@ -1,14 +1,14 @@
 ansible_python_interpreter: /opt/venv/bin/python
 
-pm_host: 
-pm_token_id: 
-pm_token_secret: 
-pm_user: 
+pm_host: ""
+pm_token_id: ""
+pm_token_secret: ""
+pm_user: ""
 
 services:
   adguard:
     vmid: 101
-    ip: 192.168.86.101
+    ip: 10.17.0.101
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -18,7 +18,7 @@ services:
 
   ai:
     vmid: 102
-    ip: 192.168.86.102
+    ip: 10.17.0.102
     apps_mounted: true
     data_mounted: false
     cores: 8
@@ -28,7 +28,7 @@ services:
 
   backups:
     vmid: 103
-    ip: 192.168.86.103
+    ip: 10.17.0.103
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -38,7 +38,7 @@ services:
 
   books:
     vmid: 104
-    ip: 192.168.86.104
+    ip: 10.17.0.104
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -48,7 +48,7 @@ services:
 
   budget:
     vmid: 105
-    ip: 192.168.86.105
+    ip: 10.17.0.105
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -58,7 +58,7 @@ services:
 
   caddy:
     vmid: 106
-    ip: 192.168.86.106
+    ip: 10.17.0.106
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -68,17 +68,17 @@ services:
 
   cameras:
     vmid: 107
-    ip: 192.168.86.107
+    ip: 10.17.0.107
     apps_mounted: true
     data_mounted: true
     cores: 6
     ram: 6144
     swap: 1024
-    disk_size: 16G
+    disk_size: 24G
 
   downloads:
     vmid: 108
-    ip: 192.168.86.108
+    ip: 10.17.0.108
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -88,7 +88,7 @@ services:
 
   files:
     vmid: 109
-    ip: 192.168.86.109
+    ip: 10.17.0.109
     apps_mounted: true
     data_mounted: true
     cores: 1
@@ -98,7 +98,7 @@ services:
 
   homeassistant:
     vmid: 110
-    ip: 192.168.86.110
+    ip: 10.17.0.110
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -108,7 +108,7 @@ services:
 
   homebox:
     vmid: 111
-    ip: 192.168.86.111
+    ip: 10.17.0.111
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -118,7 +118,7 @@ services:
 
   homepage:
     vmid: 112
-    ip: 192.168.86.112
+    ip: 10.17.0.112
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -128,7 +128,7 @@ services:
 
   immich:
     vmid: 113
-    ip: 192.168.86.113
+    ip: 10.17.0.113
     apps_mounted: true
     data_mounted: true
     cores: 4
@@ -138,17 +138,17 @@ services:
 
   minecraft:
     vmid: 114
-    ip: 192.168.86.114
+    ip: 10.17.0.114
     apps_mounted: true
     data_mounted: false
     cores: 9
     ram: 10240
     swap: 512
-    disk_size: 8G
+    disk_size: 12G
 
   music:
     vmid: 115
-    ip: 192.168.86.115
+    ip: 10.17.0.115
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -156,9 +156,19 @@ services:
     swap: 512
     disk_size: 8G
 
-  plex:
+  paperless:
     vmid: 116
-    ip: 192.168.86.116
+    ip: 10.17.0.116
+    apps_mounted: true
+    data_mounted: true
+    cores: 3
+    ram: 8192
+    swap: 2048
+    disk_size: 32G
+
+  plex:
+    vmid: 117
+    ip: 10.17.0.117
     apps_mounted: true
     data_mounted: true
     cores: 1
@@ -167,8 +177,18 @@ services:
     disk_size: 8G
 
   phones:
-    vmid: 117
-    ip: 192.168.86.117
+    vmid: 118
+    ip: 10.17.0.118
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  rustdesk:
+    vmid: 119
+    ip: 10.17.0.119
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -177,8 +197,8 @@ services:
     disk_size: 8G
 
   wbo:
-    vmid: 118
-    ip: 192.168.86.118
+    vmid: 120
+    ip: 10.17.0.120
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -187,8 +207,8 @@ services:
     disk_size: 8G
 
   wireguard:
-    vmid: 119
-    ip: 192.168.86.119
+    vmid: 121
+    ip: 10.17.0.121
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -196,31 +216,38 @@ services:
     swap: 512
     disk_size: 8G
 
-pubkey_to_add: 
-pm_container_base_password: 
-cloudflare_key: 
-tailscale_auth_key: 
-restic_password: 
-storyteller_secret_key: 
-frigate_rtsp_password: 
-frigate_plus_api_key: 
-gluetun_wireguard_priv_key: 
-gluetun_wireguard_addresses: 
-immich_postgres_password: 
-seafile_db_password: 
-seafile_admin_email: 
-seafile_admin_password: 
-seafile_server_hostname: 
-plex_claim: 
-homepage_domain: 
-navidrome_url: 
-navidrome_user: 
-navidrome_password: 
-lidarr_address: 
-lidarr_api_key: 
-sonobarr_secret: 
-listenbrainz_user: 
-lastfm_apikey: 
-lastfm_secret: 
-spotify_client_id: 
-spotify_client_secret: 
+pubkey_to_add: ""
+pm_container_base_password: ""
+cloudflare_zone: ""
+ansible_cloudflare_key: ""
+caddy_cloudflare_key: ""
+tailscale_auth_key: ""
+restic_password: ""
+storyteller_secret_key: ""
+frigate_rtsp_password: ""
+frigate_plus_api_key: ""
+gluetun_wireguard_priv_key: ""
+gluetun_wireguard_addresses: ""
+immich_postgres_password: ""
+paperless_postgres_password: ""
+paperless_api_key: ""
+paperless_username: ""
+paperless_url: ""
+ollama_url: ""
+seafile_db_password: ""
+seafile_admin_email: ""
+seafile_admin_password: ""
+seafile_server_hostname: ""
+plex_claim: ""
+homepage_domain: ""
+navidrome_url: ""
+navidrome_user: ""
+navidrome_password: ""
+lidarr_address: ""
+lidarr_api_key: ""
+sonobarr_secret: ""
+listenbrainz_user: ""
+lastfm_apikey: ""
+lastfm_secret: ""
+spotify_client_id: ""
+spotify_client_secret: ""

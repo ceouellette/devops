@@ -21,14 +21,14 @@
     restart_policy: always
     container_default_behavior: no_defaults
 
-- name: Deploy Crafty Reverse Proxy
-  community.docker.docker_container:
-    name: craftyreverseproxy
-    image: andreicerbulescu/craftyreverseproxy
-    ports:
-      - 3620:3620
-    volumes:
-      - /mnt/apps/docker/craftyreverseproxy:/craftyproxy
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
+# - name: Deploy Crafty Reverse Proxy
+#   community.docker.docker_container:
+#     name: craftyreverseproxy
+#     image: andreicerbulescu/craftyreverseproxy
+#     ports:
+#       - 3620:3620
+#     volumes:
+#       - /mnt/apps/docker/craftyreverseproxy:/craftyproxy
+#     pull: true
+#     restart_policy: always
+#     container_default_behavior: no_defaults

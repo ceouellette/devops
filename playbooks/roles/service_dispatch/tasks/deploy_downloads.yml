@@ -1,176 +1,111 @@
-# - name: Deploy Gluetun
-#   community.docker.docker_container:
-#     name: gluetun
-#     image: qmcgaw/gluetun
-#     ports:
-#       - 51820:51820
-#       - 51820:51820/udp
-#       - 8036:8036 # qbittorrent
-#     volumes:
-#       - /mnt/apps/docker/gluetun:/gluetun
-#     env:
-#       "VPN_SERVICE_PROVIDER": "mullvad"
-#       "VPN_TYPE": "wireguard"
-#       "WIREGUARD_PRIVATE_KEY": "{{ gluetun_wireguard_priv_key }}"
-#       "WIREGUARD_ADDRESSES": "{{ gluetun_wireguard_addresses }}"
-#       "OWNED_ONLY": "yes"
-#       "FIREWALL_VPN_INPUT_PORTS": "51820"
-#       "TZ": "America/New_York"
-#     capabilities:
-#       - NET_ADMIN
-#     devices:
-#       - /dev/net/tun:/dev/net/tun
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults
-
-# - name: Deploy qBittorrent
-#   community.docker.docker_container:
-#     name: qbittorrent
-#     image: lscr.io/linuxserver/qbittorrent
-#     volumes:
-#       - /mnt/apps/docker/qbittorrent:/config
-#       - /mnt/data:/data
-#     env:
-#       "PUID": "1000"
-#       "PGID": "1000"
-#       "TZ": "America/New_York"
-#       "WEBUI_PORT": "8036"
-#       "TORRENTING_PORT": "51820"
-#     network_mode: "service:gluetun"
-#     capabilities:
-#       - NET_ADMIN
-#     devices:
-#       - /dev/net/tun:/dev/net/tun
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults
-
-# - name: Deploy Jackett
-#   community.docker.docker_container:
-#     name: jackett
-#     image: lscr.io/linuxserver/jackett
-#     ports:
-#       - 9530:9117
-#     volumes:
-#       - /mnt/apps/docker/jackett/config:/config
-#       - /mnt/data/downloads:/downloads
-#     env:
-#       "TZ": "America/New_York"
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults
-
-- name: Deploy Mylar3
+- name: Deploy Kapowarr
   community.docker.docker_container:
-    name: mylar3
-    image: ghcr.io/linuxserver/mylar3:latest
+    name: kapowarr
+    image: mrcas/kapowarr:latest
     ports:
-      - 8446:8090
+      - 5656:5656
     volumes:
-      - /mnt/apps/docker/mylar3/config:/config
+      - /mnt/apps/docker/kapowarr:/app/db
       - /mnt/data/media/comics:/comics
-      - /mnt/data/downloads:/downloads
+      - /mnt/data/downloads:/app/temp_downloads
     env:
       "TZ": "America/New_York"
-      "PUID": "1000"
-      "PGID": "1000"
     pull: true
     restart_policy: always
     container_default_behavior: no_defaults
 
-- name: Deploy Lidarr
-  community.docker.docker_container:
-    name: lidarr    
-    image: lscr.io/linuxserver/lidarr
-    ports:
-      - 8686:8686
-    volumes:
-      - /mnt/apps/docker/lidarr/config:/config
-      - /mnt/data/media/music:/music
-      - /mnt/data/downloads:/downloads
-    env:
-      TZ: America/New_York
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
-
-# - name: Explo
+# - name: Deploy Lidarr
 #   community.docker.docker_container:
-#     name: explo
-#     image: ghcr.io/lumepart/explo
+#     name: lidarr    
+#     image: lscr.io/linuxserver/lidarr
+#     ports:
+#       - 8686:8686
 #     volumes:
-#       - /mnt/data/downloads/music:/data/
+#       - /mnt/apps/docker/lidarr/config:/config
+#       - /mnt/data/media/music:/music
+#       - /mnt/data/downloads:/downloads
 #     env:
-#       LISTENBRAINZ_USER: "{{ listenbrainz_user }}"
-#       EXPLO_SYSTEM: "subsonic"
 #       TZ: America/New_York
-#       SYSTEM_URL: "{{ navidrome_url }}"
-#       SYSTEM_USERNAME: "{{ navidrome_user }}"
-#       SYSTEM_PASSWORD: "{{ navidrome_password }}"
-#       DOWNLOAD_SERVICES: "youtube"
-#       WEEKLY_EXPLORATION_SCHEDULE: "15 00 * * 2"
 #     pull: true
 #     restart_policy: always
 #     container_default_behavior: no_defaults
 
-- name: Deploy Sonobarr
-  community.docker.docker_container:
-    name: sonobarr
-    image: ghcr.io/dodelidoo-labs/sonobarr
-    ports:
-      - 5020:5000
-    volumes:
-      - /mnt/apps/docker/sonobarr/config:/config
-      - /mnt/data/media/music:/music
-      - /etc/localtime:/etc/localtime:ro
-    env:
-      secret_key: "{{ sonobarr_secret }}"
-      lidarr_address: "{{ lidarr_address }}"
-      lidarr_api_key: "{{ lidarr_api_key }}"
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
+# # - name: Explo
+# #   community.docker.docker_container:
+# #     name: explo
+# #     image: ghcr.io/lumepart/explo
+# #     volumes:
+# #       - /mnt/data/downloads/music:/data/
+# #     env:
+# #       LISTENBRAINZ_USER: "{{ listenbrainz_user }}"
+# #       EXPLO_SYSTEM: "subsonic"
+# #       TZ: America/New_York
+# #       SYSTEM_URL: "{{ navidrome_url }}"
+# #       SYSTEM_USERNAME: "{{ navidrome_user }}"
+# #       SYSTEM_PASSWORD: "{{ navidrome_password }}"
+# #       DOWNLOAD_SERVICES: "youtube"
+# #       WEEKLY_EXPLORATION_SCHEDULE: "15 00 * * 2"
+# #     pull: true
+# #     restart_policy: always
+# #     container_default_behavior: no_defaults
 
-- name: Deploy LidaTube
-  community.docker.docker_container:
-    name: lidatube
-    image: thewicklowwolf/lidatube
-    ports:
-      - 4930:5000
-    volumes:
-      - /mnt/apps/docker/lidatube/config:/lidatube/config
-      - /mnt/data/downloads/music:/lidatube/downloads
-      - /etc/localtime:/etc/localtime:ro
-    env:
-      lidarr_address: "{{ lidarr_address }}"
-      lidarr_api_key: "{{ lidarr_api_key }}"
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
+# - name: Deploy Sonobarr
+#   community.docker.docker_container:
+#     name: sonobarr
+#     image: ghcr.io/dodelidoo-labs/sonobarr
+#     ports:
+#       - 5020:5000
+#     volumes:
+#       - /mnt/apps/docker/sonobarr/config:/config
+#       - /mnt/data/media/music:/music
+#       - /etc/localtime:/etc/localtime:ro
+#     env:
+#       secret_key: "{{ sonobarr_secret }}"
+#       lidarr_address: "{{ lidarr_address }}"
+#       lidarr_api_key: "{{ lidarr_api_key }}"
+#     pull: true
+#     restart_policy: always
+#     container_default_behavior: no_defaults
 
-- name: Upgrade LidaTube yt-dlp
-  ansible.builtin.shell: docker exec lidatube pip install --upgrade yt-dlp
+# - name: Deploy LidaTube
+#   community.docker.docker_container:
+#     name: lidatube
+#     image: thewicklowwolf/lidatube
+#     ports:
+#       - 4930:5000
+#     volumes:
+#       - /mnt/apps/docker/lidatube/config:/lidatube/config
+#       - /mnt/data/downloads/music:/lidatube/downloads
+#       - /etc/localtime:/etc/localtime:ro
+#     env:
+#       lidarr_address: "{{ lidarr_address }}"
+#       lidarr_api_key: "{{ lidarr_api_key }}"
+#     pull: true
+#     restart_policy: always
+#     container_default_behavior: no_defaults
 
-- name: Restart LidaTube
-  ansible.builtin.shell: docker restart lidatube
+# - name: Upgrade LidaTube yt-dlp
+#   ansible.builtin.shell: docker exec lidatube pip install --upgrade yt-dlp
 
-- name: Deploy MeTube
-  community.docker.docker_container:
-    name: metube
-    image: ghcr.io/alexta69/metube
-    ports:
-      - 8331:8081
-    volumes:
-      - /mnt/data/downloads/metube:/downloads
-    env:
-      OUTPUT_TEMPLATE_PLAYLIST: "%(artist)s/%(playlist_title)s/%(title)s.%(ext)s"
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
+# - name: Restart LidaTube
+#   ansible.builtin.shell: docker restart lidatube
 
-- name: Upgrade MeTube yt-dlp
-  ansible.builtin.shell: docker exec metube pip install --upgrade yt-dlp
+# - name: Deploy MeTube
+#   community.docker.docker_container:
+#     name: metube
+#     image: ghcr.io/alexta69/metube
+#     ports:
+#       - 8331:8081
+#     volumes:
+#       - /mnt/data/downloads/metube:/downloads
+#     env:
+#       OUTPUT_TEMPLATE_PLAYLIST: "%(artist)s/%(playlist_title)s/%(title)s.%(ext)s"
+#     pull: true
+#     restart_policy: always
+#     container_default_behavior: no_defaults
 
-- name: Restart MeTube
-  ansible.builtin.shell: docker restart metube
+# - name: Upgrade MeTube yt-dlp
+#   ansible.builtin.shell: docker exec metube pip install --upgrade yt-dlp
+
+# - name: Restart MeTube
+#   ansible.builtin.shell: docker restart metube
