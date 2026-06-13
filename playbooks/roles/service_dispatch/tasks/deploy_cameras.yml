@@ -10,7 +10,7 @@
     vars:
       passthrough_lines:
         - "lxc.mount.entry: /dev/dri dev/dri none bind,optional,create=dir"
-        - "lxc.mount.entry: /dev/bus/usb/004 dev/bus/usb/004 none bind,optional,create=dir 0,0"
+        - "lxc.mount.entry: /dev/bus/usb/001 dev/bus/usb/003 none bind,optional,create=dir 0,0"
       vmid: "{{ pair.0 }}"
       line: "{{ pair.1 }}"
     register: task_result
@@ -59,7 +59,7 @@
     env:
       FRIGATE_RTSP_PASSWORD: "{{ frigate_rtsp_password }}"
       PLUS_API_KEY: "{{ frigate_plus_api_key }}"
-    shm_size: "490MB" # update for your cameras based on calculation at https://docs.frigate.video/frigate/installation/#calculating-required-shm-size
+    shm_size: "810MB" # update for your cameras based on calculation at https://docs.frigate.video/frigate/installation/#calculating-required-shm-size
     devices:
       - /dev/bus/usb:/dev/bus/usb # Passes the USB Coral, needs to be modified for other versions
       - /dev/dri/renderD128:/dev/dri/renderD128 # For intel hwaccel, needs to be updated for your hardware

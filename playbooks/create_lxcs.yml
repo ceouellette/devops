@@ -49,7 +49,7 @@
           ostemplate: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
           disk: local-lvm:8
           netif:
-            net0: "name=eth0,bridge=vmbr0,gw=10.17.0.1,ip=10.17.0.100/24"
+            net0: "name=eth0,bridge=vmbr0,gw=10.14.24.1,ip=10.14.24.100/24"
           cores: 1
           memory: 512
           swap: 512
@@ -71,12 +71,12 @@
 
       - name: Add new host to in-memory group
         ansible.builtin.add_host:
-          hostname: 10.17.0.100
+          hostname: 10.14.24.100
           groups: containerbase
 
       - name: Wait for SSH to come up on new LXC
         wait_for:
-          host: 10.17.0.100
+          host: 10.14.24.100
           port: 22
           delay: 5
           timeout: 120
@@ -247,7 +247,8 @@
           memory: "{{ item.value.ram }}"
           swap: "{{ item.value.swap }}"
           netif:
-            net0: "name=eth0,bridge=vmbr0,gw=10.17.0.1,ip={{ item.value.ip }}/24"
+            net0: "name=eth0,bridge=vmbr0,gw=10.14.24.1,ip={{ item.value.ip }}/24"
+          cmode: "shell"
           update: true
         loop: "{{ services | dict2items }}"
 
@@ -316,30 +317,12 @@
       loop_control:
         loop_var: host
 
-    - name: Caddy type A record
-      community.general.cloudflare_dns:
-        zone: "{{ cloudflare_zone }}"
-        record: "ouellette.top"
-        type: A
-        value: "{{ host_entries.get('caddy', '10.17.0.100') }}"
-        api_token: "{{ ansible_cloudflare_key }}"
-        state: present
-
-    - name: Wildcard type A record
-      community.general.cloudflare_dns:
-        zone: "{{ cloudflare_zone }}"
-        record: "*"
-        type: A
-        value: "{{ host_entries.get('caddy', '10.17.0.100') }}"
-        api_token: "{{ ansible_cloudflare_key }}"
-        state: present
-
     - name: Minecraft server type A record
       community.general.cloudflare_dns:
         zone: "{{ cloudflare_zone }}"
         record: "mc"
         type: A
-        value: "{{ host_entries.get('minecraft', '10.17.0.100') }}"
+        value: "{{ host_entries.get('minecraft', '10.14.24.100') }}"
         api_token: "{{ ansible_cloudflare_key }}"
         state: present
       

@@ -7,12 +7,11 @@
       - /mnt/data/backups/tmp-for-restore:/tmp-for-restore
       - /mnt/apps:/mnt/volumes/apps:ro
       - /mnt/data/cameras:/mnt/volumes/data/cameras:ro
-      - /mnt/data/downloads:/mnt/volumes/data/downloads:ro
       - /mnt/data/media:/mnt/volumes/data/media:ro
-      - /mnt/data/torrents:/mnt/volumes/data/torrents:ro
+      - /mnt/data/music:/mnt/volumes/data/music:ro
     env:
       "RUN_ON_STARTUP": "false" #change as you wish
-      "BACKUP_CRON": "0 */12 * * *" #this is twice daily, i.e., every 12 hours
+      "BACKUP_CRON": "0 1 * * *" #this is once a day at 1am
       "RESTIC_REPOSITORY": "/restic"
       "RESTIC_PASSWORD": "{{ restic_password }}"
       "RESTIC_BACKUP_SOURCES": "/mnt/volumes"
@@ -21,10 +20,9 @@
         --tag restic-proxmox
         --verbose
       "RESTIC_FORGET_ARGS": >- #change as required
-        --keep-last 4
         --keep-daily 7
         --keep-weekly 4
-        --keep-monthly 12
+        --keep-monthly 6
         --group-by paths,tags
       "TZ": "America/New_York"
     security_opts:

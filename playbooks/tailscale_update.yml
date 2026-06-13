@@ -1,7 +1,0 @@
-- name: Update Tailscale
-  hosts: lxcs
-  tasks:
-    - name: Update Tailscale
-      ansible.builtin.shell:
-        cmd: "tailscale update --yes"
-        

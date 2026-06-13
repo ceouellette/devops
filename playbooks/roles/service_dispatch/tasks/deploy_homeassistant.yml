@@ -50,7 +50,7 @@
 - name: Add Caddy IP to Home Assistant trusted_proxies
   ansible.builtin.lineinfile:
     path: "/mnt/apps/docker/homeassistant/config/configuration.yaml"
-    line: "    - {{ host_entries.get('caddy', '10.17.0.100') }}"
+    line: "    - {{ host_entries.get('caddy', '10.14.24.100') }}"
     insertafter: "trusted_proxies:"
     state: present
 
@@ -58,7 +58,7 @@
   ansible.builtin.replace:
     path: /mnt/apps/docker/homeassistant/config/.storage/core.config_entries
     regexp: '"(broker|title)":"[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"'
-    replace: "\"\\1\":\"{{ host_entries.get('homeassistant', '10.17.0.100') }}\""
+    replace: "\"\\1\":\"{{ host_entries.get('homeassistant', '10.14.24.100') }}\""
 
 - name: Deploy Home Assistant
   community.docker.docker_container:
@@ -99,7 +99,7 @@
       - /run/udev:/run/udev:ro
     env:
       "TZ": "America/New_York"
-      "ZIGBEE2MQTT_CONFIG_MQTT_SERVER": "mqtt://{{ host_entries.get('homeassistant', '10.17.0.100') }}:1883"
+      "ZIGBEE2MQTT_CONFIG_MQTT_SERVER": "mqtt://{{ host_entries.get('homeassistant', '10.14.24.100') }}:1883"
     devices:
       - /dev/ttyUSB0:/dev/ttyUSB0
     restart_policy: always

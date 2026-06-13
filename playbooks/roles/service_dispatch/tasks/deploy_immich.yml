@@ -50,8 +50,8 @@
     env:
       UPLOAD_LOCATION: "/mnt/data/media/library"
       DB_DATA_LOCATION: "/mnt/apps/docker/immich/postgres"
-      DB_HOSTNAME: "{{ host_entries.get('immich', '10.17.0.100') }}"
-      REDIS_HOSTNAME: "{{ host_entries.get('immich', '10.17.0.100') }}"
+      DB_HOSTNAME: "{{ host_entries.get('immich', '10.14.24.100') }}"
+      REDIS_HOSTNAME: "{{ host_entries.get('immich', '10.14.24.100') }}"
       DB_PASSWORD: "{{ immich_postgres_password }}"
     pull: true
     restart_policy: always

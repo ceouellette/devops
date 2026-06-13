@@ -1,0 +1,18 @@
+- name: Deploy Sprout Track
+  community.docker.docker_container:
+    name: sprout-track
+    image: sprouttrack/sprout-track:latest
+    ports:
+      - 7359:3000
+    volumes:
+      - /mnt/apps/docker/sprout-track/db:/db
+      - /mnt/apps/docker/sprout-track/files:/app/Files
+    env:
+      ENABLE_NOTIFICATIONS: "true"
+      NOTIFICATION_CRON_SECRET: "{{ sprouttrack_notif_secret }}"
+      NOTIFICATION_LOG_RETENTION_DAYS: "30"
+      APP_URL: "https://{{ sprouttrack_root_domain }}"
+      ROOT_DOMAIN: "{{ sprouttrack_root_domain }}"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults

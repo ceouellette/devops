@@ -31,7 +31,7 @@
     volumes:
       - /mnt/apps/docker/ollama/webui:/app/backend/data
     env:
-      "OLLAMA_API_BASE_URL": "http://{{ host_entries.get('ai', '10.17.0.100') }}:11434/api"
+      "OLLAMA_API_BASE_URL": "http://{{ host_entries.get('ai', '10.14.24.100') }}:11434/api"
     etc_hosts:
       host.docker.internal: host-gateway
     pull: true

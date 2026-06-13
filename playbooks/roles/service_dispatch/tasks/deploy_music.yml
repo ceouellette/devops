@@ -19,7 +19,7 @@
 - name: Deploy Navidrome
   community.docker.docker_container:
     name: navidrome
-    image: deluan/navidrome
+    image: deluan/navidrome:latest
     ports:
       - 5493:4533
     volumes:
@@ -29,6 +29,7 @@
       ND_LASTFM_APIKEY: "{{ lastfm_apikey }}"
       ND_LASTFM_SECRET: "{{ lastfm_secret }}"
       ND_COVERARTPRIORITY: "cover.*, folder.*, front.*, external, embedded"
+    pull: true
     restart_policy: always
     container_default_behavior: no_defaults
 
