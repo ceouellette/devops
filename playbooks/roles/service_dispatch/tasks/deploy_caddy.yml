@@ -33,6 +33,8 @@
     env: 
       CLOUDFLARE_KEY: "{{ caddy_cloudflare_key }}"
       AUTHENTIK_ADDRESS: "{{ host_entries.get('authentik', '10.14.24.100') }}:9000"
+      APPRISE_ADDRESS: "{{ host_entries.get('notifications', '10.14.24.100') }}:8683"
+      NTFY_ADDRESS: "{{ host_entries.get('notifications', '10.14.24.100') }}:8760"
       ADGUARD_ADDRESS: "{{ host_entries.get('adguard', '10.14.24.100') }}:80"
       HOMEPAGE_ADDRESS: "{{ host_entries.get('homepage', '10.14.24.100') }}:3223"
       HOMEASSISTANT_ADDRESS: "{{ host_entries.get('homeassistant', '10.14.24.100') }}:8123"
@@ -45,7 +47,7 @@
       SPROUTTRACK_ADDRESS: "{{ host_entries.get('sprouttrack', '10.14.24.100') }}:7359"
       PROXMOX_ADDRESS: "{{ host_entries.get('pve', '10.14.24.100') }}:8006"
       FILEBROWSER_ADDRESS: "{{ host_entries.get('files', '10.14.24.100') }}:8452"
-      SEAFILE_ADDRESS: "{{ host_entries.get('files', '10.14.24.100') }}:80"
+      SEAFILE_ADDRESS: "{{ host_entries.get('files', '10.14.24.100') }}:8000"
       BACKUPS_ADDRESS: "{{ host_entries.get('backups', '10.14.24.100') }}:5572"
       IMMICH_ADDRESS: "{{ host_entries.get('immich', '10.14.24.100') }}:2283"
       QBITTORRENT_ADDRESS: "{{ host_entries.get('downloads', '10.14.24.100') }}:8036"

@@ -248,7 +248,7 @@
           swap: "{{ item.value.swap }}"
           netif:
             net0: "name=eth0,bridge=vmbr0,gw=10.14.24.1,ip={{ item.value.ip }}/24"
-          cmode: "shell"
+          cmode: "tty"
           update: true
         loop: "{{ services | dict2items }}"
 
