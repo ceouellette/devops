@@ -1,6 +1,8 @@
 - name: Check if base LXC exists
   hosts: localhost
   gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
 
   tasks:
     - name: Get info about VMID 100
@@ -21,6 +23,8 @@
 - name: Create Base LXC
   hosts: localhost
   gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
 
   tasks:
     - block:
@@ -182,6 +186,8 @@
 - name: Convert base LXC to template
   hosts: localhost
   gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
 
   tasks:
     - block:
@@ -211,6 +217,8 @@
 - name: Clone LXCs and populate inventory
   hosts: localhost
   gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
 
   tasks:
     - block: 
@@ -267,6 +275,8 @@
             - "'disk is already at specified size' not in pct_resize.stderr"
       
         delegate_to: "{{ groups['hosts'][0] }}"
+        vars:
+          ansible_python_interpreter: auto_silent
         run_once: true
 
       - name: Start LXCs
