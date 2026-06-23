@@ -68,3 +68,23 @@
     pull: true
     restart_policy: always
     container_default_behavior: no_defaults
+
+- name: Build Immich Shared Album Monitoring image
+  community.docker.docker_image_build:
+    name: immich_album_monitor
+    tag: latest
+    path: /mnt/apps/docker/immich_monitor
+    nocache: true
+
+- name: Deploy Immich Shared Album Monitoring
+  community.docker.docker_container:
+    name: immich_album_monitor
+    image: immich_album_monitor:latest
+    volumes:
+      - /mnt/apps/docker/immich_monitor/data:/data
+    env:
+      API_URL: "{{ immich_monitor_api_url }}"
+      API_KEY: "{{ immich_monitor_api_key }}"
+      WEBHOOK_URL: "{{ immich_monitor_dest_webhook }}"
+    restart_policy: always
+    container_default_behavior: no_defaults
