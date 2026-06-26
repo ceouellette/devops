@@ -15,6 +15,7 @@
       "RESTIC_REPOSITORY": "/restic"
       "RESTIC_PASSWORD": "{{ restic_password }}"
       "RESTIC_BACKUP_SOURCES": "/mnt/volumes"
+      "RESTIC_HOST": "THE_CURIO_SHOP"
       "RESTIC_COMPRESSION": "auto"
       "RESTIC_BACKUP_ARGS": >-
         --tag restic-proxmox

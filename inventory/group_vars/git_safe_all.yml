@@ -11,9 +11,9 @@ services:
     ip: 10.14.24.101
     apps_mounted: true
     data_mounted: false
-    cores: 1
-    ram: 512
-    swap: 512
+    cores: 4
+    ram: 2048
+    swap: 1024
     disk_size: 8G
 
   ai:
@@ -91,10 +91,10 @@ services:
     ip: 10.14.24.109
     apps_mounted: true
     data_mounted: true
-    cores: 1
-    ram: 1024
+    cores: 2
+    ram: 4096
     swap: 1024
-    disk_size: 24G
+    disk_size: 32G
 
   homeassistant:
     vmid: 110
@@ -236,6 +236,17 @@ services:
     swap: 512
     disk_size: 8G
 
+  recipes:
+    vmid: 124
+    ip: 10.14.24.124
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+    
+
 pubkey_to_add: ""
 pm_container_base_password: ""
 cloudflare_zone: ""
@@ -256,6 +267,9 @@ frigate_plus_api_key: ""
 gluetun_wireguard_priv_key: ""
 gluetun_wireguard_addresses: ""
 immich_postgres_password: ""
+immich_monitor_api_url: ""
+immich_monitor_api_key: ""
+immich_monitor_dest_webhook: ""
 paperless_postgres_password: ""
 paperless_api_key: ""
 paperless_username: ""
@@ -265,7 +279,10 @@ seafile_db_user: ""
 seafile_password: ""
 seafile_admin_email: ""
 seafile_server_hostname: ""
+seadoc_server_hostname: ""
 seafile_jwt_key: ""
+onlyoffice_jwt_secret: ""
+onlyoffice_server_hostname: ""
 plex_claim: ""
 homepage_domain: ""
 navidrome_url: ""
@@ -281,3 +298,4 @@ spotify_client_id: ""
 spotify_client_secret: ""
 sprouttrack_notif_secret: ""
 sprouttrack_root_domain: ""
+mealie_base_domain: ""

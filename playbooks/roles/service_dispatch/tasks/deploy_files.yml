@@ -1,3 +1,15 @@
+- name: Get Tailscale IPs
+  ansible.builtin.shell: |
+    tailscale status | grep -oP '^(\d{1,3}(?:\.\d{1,3}){3})\s+(\S+)'
+  register: tailscale_status
+
+- name: Parse and combine output into host_entries
+  ansible.builtin.set_fact:
+    host_entries: "{{ host_entries | default({}) | combine({ (host.split()[1]): host.split()[0] }) }}"
+  loop: "{{ tailscale_status.stdout_lines }}"
+  loop_control:
+    loop_var: host
+
 - name: Deploy Filebrowser
   community.docker.docker_container:
     name: filebrowser
@@ -52,11 +64,26 @@
       SEAFILE_SERVER_PROTOCOL: "https"
       TIME_ZONE: "America/New_York"
       JWT_PRIVATE_KEY: "{{ seafile_jwt_key }}"
+      ENABLE_GO_FILESERVER: "true"
+      DEBUG: "true"
+
+      # Seadoc
+      ENABLE_SEADOC: "true"
+      SEADOC_SERVER_URL: "https://{{ seadoc_server_hostname }}"
+
+      # OnlyOffice 
+      ENABLE_ONLYOFFICE: "true"
+      VERIFY_ONLYOFFICE_CERTIFICATE: "false"
+      ONLYOFFICE_APIJS_URL: "https://{{ onlyoffice_server_hostname }}/web-apps/apps/api/documents/api.js"
+      ONLYOFFICE_JWT_SECRET: "{{ onlyoffice_jwt_secret }}"
+      ONLYOFFICE_FILE_EXTENSION: ('doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'odt', 'fodt', 'odp', 'fodp', 'ods', 'fods')
+      ONLYOFFICE_EDIT_FILE_EXTENSION: ('docx', 'pptx', 'xlsx')
+      ONLYOFFICE_FORCE_SAVE: "true"
 
       # Database
-      DB_HOST: "100.98.243.68"
+      DB_HOST: "{{ host_entries.get('files', '10.14.24.100') }}"
       DB_ROOT_PASSWD: "{{ seafile_password }}"
-      SEAFILE_MYSQL_DB_HOST: "100.98.243.68"
+      SEAFILE_MYSQL_DB_HOST: "{{ host_entries.get('files', '10.14.24.100') }}"
       SEAFILE_MYSQL_DB_USER: seafile
       SEAFILE_MYSQL_DB_PASSWORD: "{{ seafile_password }}"
       SEAFILE_MYSQL_DB_CCNET_DB_NAME: ccnet_db
@@ -65,7 +92,7 @@
 
       # Cache
       CACHE_PROVIDER: redis
-      REDIS_HOST: "100.98.243.68"
+      REDIS_HOST: "{{ host_entries.get('files', '10.14.24.100') }}"
       REDIS_PORT: "6379"
 
       # First-run admin bootstrap (ignored on subsequent starts)
@@ -76,95 +103,47 @@
     restart_policy: always
     container_default_behavior: no_defaults
 
+- name: Deploy SeaDoc
+  community.docker.docker_container:
+    name: seadoc
+    image: seafileltd/sdoc-server:2.0-latest
+    volumes:
+      - /mnt/apps/docker/seadoc/data:/shared
+    ports:
+      - "8888:80"
+    env:
+      DB_HOST: "{{ host_entries.get('files', '10.14.24.100') }}"
+      DB_PORT: "3306"
+      DB_USER: seafile
+      DB_PASSWORD: "{{ seafile_password }}"
+      DB_NAME: "seahub_db"
+      TIME_ZONE: "America/New_York"
+      JWT_PRIVATE_KEY: "{{ seafile_jwt_key }}"
 
+      SDOC_SERVER_HOSTNAME: "{{ seadoc_server_hostname }}"
+      SEAFILE_SERVICE_URL: "https://{{ seafile_server_hostname }}"
+      SEAHUB_SERVICE_URL: "https://{{ seafile_server_hostname }}"
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
 
-
-
-
-
-
-
-
-
-# - name: Deploy Seafile
-#   community.docker.docker_container:
-#     name: seafile
-#     image: seafileltd/seafile-mc:13.0-latest
-#     ports:
-#       - 80:80
-#     volumes:
-#       - /mnt/apps/docker/seafile/data:/shared
-#     env:
-#       SEAFILE_MYSQL_DB_HOST: "seafile-mariadb"
-#       SEAFILE_MYSQL_DB_PORT: "3306"
-#       SEAFILE_MYSQL_DB_USER: "{{ seafile_db_user }}"
-#       SEAFILE_MYSQL_DB_PASSWORD: "{{ seafile_db_password }}"
-#       INIT_SEAFILE_MYSQL_ROOT_PASSWORD: "{{ seafile_db_password }}"
-#       # SEAFILE_MYSQL_DB_CCNET_DB_NAME: "ccnet_db"
-#       # SEAFILE_MYSQL_DB_SEAFILE_DB_NAME: "seafile_db"
-#       # SEAFILE_MYSQL_DB_SEAHUB_DB_NAME: "seahub_db"
-#       TIME_ZONE: "America/New_York"
-#       INIT_SEAFILE_ADMIN_EMAIL: "{{ seafile_admin_email }}"
-#       INIT_SEAFILE_ADMIN_PASSWORD: "{{ seafile_admin_password }}"
-#       # SEAFILE_SERVER_HOSTNAME: "{{ seafile_server_hostname }}"
-#       # SEAFILE_SERVER_PROTOCOL: "https"
-#       # NON_ROOT: "false"
-#       # JWT_PRIVATE_KEY: "{{ seafile_jwt_key }}"
-#       # SEAFILE_LOG_TO_STDOUT: "false"
-#       ENABLE_GO_FILESERVER: "true"
-#       ENABLE_SEADOC: "true"
-#       SEADOC_SERVER_URL: "https://{{ seafile_server_hostname }}/sdoc-server"
-#       CACHE_PROVIDER: "redis"
-#       REDIS_HOST: "seafile-redis"
-#       REDIS_PORT: "6379"
-#       REDIS_PASSWORD: "{{ seafile_redis_password }}"
-#       MD_FILE_COUNT_LIMIT: "100000"
-#     networks:
-#       - name: seafile-net
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults
-
-
-# - name: Deploy SeaDoc
-#   community.docker.docker_container:
-#     name: seadoc
-#     image: seafileltd/sdoc-server:2.0-latest
-#     volumes:
-#       - /mnt/apps/docker/seadoc:/shared
-#     ports:
-#       - "8888:80"
-#     env:
-#       DB_HOST: "seafile-mariadb"
-#       DB_PORT: "3306"
-#       DB_USER: "{{ seafile_db_user }}"
-#       DB_PASSWORD: "{{ seafile_db_password }}"
-#       DB_NAME: "seahub_db"
-#       TIME_ZONE: "America/New_York"
-#       # JWT_PRIVATE_KEY: "{{ seadoc_jwt_key }}"
-#       # NON_ROOT: "false"
-#       # SEAHUB_SERVICE_URL: "https://seafile"
-#     networks:
-#       - name: seafile-net
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults
-
-# - name: Deploy OnlyOffice
-#   community.docker.docker_container:
-#     name: onlyoffice
-#     image: onlyoffice/documentserver
-#     ports:
-#       - "6233:80"
-#     env:
-#       JWT_ENABLED: "true"
-#       JWT_SECRET: "{{ onlyoffice_jwt_secret }}"
-#     volumes:
-#       - /mnt/apps/docker/onlyoffice/logs:/var/log/onlyoffice
-#       - /mnt/apps/docker/onlyoffice/data:/var/www/onlyoffice/Data
-#       - /mnt/apps/docker/onlyoffice/lib:/var/lib/onlyoffice
-#     networks:
-#       - name: seafile-net
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults
+- name: Deploy OnlyOffice
+  community.docker.docker_container:
+    name: onlyoffice
+    image: onlyoffice/documentserver:8.1.0.1
+    ports:
+      - "6233:80"
+    env:
+      DB_TYPE: "mariadb"
+      DB_HOST: "{{ host_entries.get('files', '10.14.24.100') }}"
+      DB_USER: "seafile"
+      DB_PWD: "{{ seafile_password }}"
+      JWT_ENABLED: "true"
+      JWT_SECRET: "{{ onlyoffice_jwt_secret }}"
+    volumes:
+      - /mnt/apps/docker/onlyoffice/logs:/var/log/onlyoffice
+      - /mnt/apps/docker/onlyoffice/data:/var/www/onlyoffice/Data
+      - /mnt/apps/docker/onlyoffice/lib:/var/lib/onlyoffice
+    pull: true
+    restart_policy: always
+    container_default_behavior: no_defaults
