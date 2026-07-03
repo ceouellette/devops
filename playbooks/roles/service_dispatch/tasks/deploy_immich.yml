@@ -53,6 +53,7 @@
       DB_HOSTNAME: "{{ host_entries.get('immich', '10.14.24.100') }}"
       REDIS_HOSTNAME: "{{ host_entries.get('immich', '10.14.24.100') }}"
       DB_PASSWORD: "{{ immich_postgres_password }}"
+      IMMICH_VERSION: "v3"
     pull: true
     restart_policy: always
     container_default_behavior: no_defaults
@@ -86,5 +87,6 @@
       API_URL: "{{ immich_monitor_api_url }}"
       API_KEY: "{{ immich_monitor_api_key }}"
       WEBHOOK_URL: "{{ immich_monitor_dest_webhook }}"
+      POLL_INTERVAL: "900"
     restart_policy: always
     container_default_behavior: no_defaults
