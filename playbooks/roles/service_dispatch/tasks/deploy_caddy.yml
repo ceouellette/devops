@@ -52,6 +52,7 @@
       ONLYOFFICE_ADDRESS: "{{ host_entries.get('files', '10.14.24.100') }}:6233"
       BACKUPS_ADDRESS: "{{ host_entries.get('backups', '10.14.24.100') }}:5572"
       IMMICH_ADDRESS: "{{ host_entries.get('immich', '10.14.24.100') }}:2283"
+      IMMICH_KIOSK_ADDRESS: "{{ host_entries.get('immich', '10.14.24.100') }}:3902"
       QBITTORRENT_ADDRESS: "{{ host_entries.get('downloads', '10.14.24.100') }}:8036"
       KAPOWARR_ADDRESS: "{{ host_entries.get('downloads', '10.14.24.100') }}:5656"
       LIDARR_ADDRESS: "{{ host_entries.get('downloads', '10.14.24.100') }}:8686"
