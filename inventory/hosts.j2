@@ -1,5 +1,5 @@
 [hosts]
-{{ pm_host }}
+{{ pm_host }} ansible_host={{ pm_host }}
 
 [lxcs]
 {% for name, svc in services.items() %}
