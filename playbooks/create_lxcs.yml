@@ -2,15 +2,16 @@
   hosts: localhost
   gather_facts: false
   vars:
-    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python3"
 
   tasks:
     - name: Get info about VMID 100
       community.proxmox.proxmox_vm_info:
         api_host: "{{ pm_host }}"
+        api_user: "{{ pm_user }}"
         api_token_id: "{{ pm_token_id }}"
         api_token_secret: "{{ pm_token_secret }}"
-        api_user: "{{ pm_user }}"
+        validate_certs: false
         node: pve
         vmid: 100
       register: vm_info
@@ -24,7 +25,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python3"
 
   tasks:
     - block:
@@ -34,10 +35,11 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           storage: local
           content_type: vztmpl
-          template: debian-12-standard_12.12-1_amd64.tar.zst
+          template: debian-13-standard_13.6-1_amd64.tar.zst
 
       - name: Create base LXC
         community.proxmox.proxmox:
@@ -45,18 +47,20 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           vmid: 100
           password: "{{ pm_container_base_password }}"
           pubkey: "{{ pubkey_to_add }}"
           hostname: container-base
-          ostemplate: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+          ostemplate: local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst
           disk: local-lvm:8
           netif:
             net0: "name=eth0,bridge=vmbr0,gw=10.14.24.1,ip=10.14.24.100/24"
           cores: 1
           memory: 512
           swap: 512
+          features: "nesting=1"
           state: present
 
       - name: Wait for container creation
@@ -69,6 +73,7 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           vmid: 100
           state: started
@@ -90,7 +95,7 @@
 - name: Make python venv
   hosts: containerbase
   vars:
-    ansible_python_interpreter: /bin/python3
+    ansible_python_interpreter: "/bin/python3"
 
   tasks:
     - block:
@@ -132,6 +137,17 @@
 
   tasks:
     - block:
+      - name: Add ll alias
+        ansible.builtin.lineinfile:
+          path: /home/root/.bashrc
+          line: "alias ll='ls -alF'"
+          regexp: "^alias ll="
+          state: present
+          create: true
+          owner: root
+          group: root
+          mode: '0644'
+
       - name: Install Docker
         block:
           - name: Download Docker install script
@@ -151,6 +167,10 @@
           - name: Execute Tailscale install script
             ansible.builtin.command:
               cmd: sh /tmp/get-tailscale.sh
+
+      - name: Pip install packaging
+        ansible.builtin.command:
+          cmd: /opt/venv/bin/python -m pip install packaging
 
       - name: Pip install Docker SDK
         ansible.builtin.pip:
@@ -187,7 +207,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python3"
 
   tasks:
     - block:
@@ -197,6 +217,7 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           vmid: 100
           hostname: container-base
@@ -208,6 +229,7 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           vmid: 100
           hostname: container-base
@@ -218,7 +240,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python"
+    ansible_python_interpreter: "{{ lookup('env', 'VIRTUAL_ENV') }}/bin/python3"
 
   tasks:
     - block: 
@@ -228,6 +250,7 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           clone: 100
           vmid: "{{ item.value.vmid }}"
@@ -248,6 +271,7 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           vmid: "{{ item.value.vmid }}"
           hostname: "{{ item.key }}"
@@ -285,6 +309,7 @@
           api_token_id: "{{ pm_token_id }}"
           api_token_secret: "{{ pm_token_secret }}"
           api_user: "{{ pm_user }}"
+          validate_certs: false
           node: pve
           vmid: "{{ item.value.vmid }}"
           hostname: "{{ item.key }}"

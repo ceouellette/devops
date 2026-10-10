@@ -23,7 +23,7 @@
       - "5432:5432"
     volumes:
       - /mnt/apps/docker/paperless/postgres/data:/var/lib/postgresql
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
   
@@ -37,7 +37,7 @@
       - "6379:6379"
     volumes:
       - /mnt/apps/docker/paperless/redis/data:/data
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
   
@@ -50,26 +50,26 @@
     ports:
       - "3000:3000"
     command: ["gotenberg", "--chromium-disable-javascript=true", "--chromium-allow-list=file:///tmp/.*"]
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
   
 - name: Deploy Paperless Tika
   community.docker.docker_container:
     name: tika
-    image: docker.io/apache/tika:latest
+    image: apache/tika:4.1.0
     env:
       TZ: "America/New_York"
     ports:
       - "9998:9998"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Paperless
   community.docker.docker_container:
     name: paperless
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    image: paperlessngx/paperless-ngx:3.2.1
     env:
       TZ: "America/New_York"
       PAPERLESS_REDIS: "redis://{{ host_entries.get('paperless', '10.14.24.100') }}:6379"
@@ -77,6 +77,7 @@
       PAPERLESS_DBNAME: paperless
       PAPERLESS_DBUSER: paperless
       PAPERLESS_DBPASS: "{{ paperless_postgres_password }}"
+      PAPERLESS_SECRET_KEY: "{{ paperless_secret_key }}"
       PAPERLESS_TIKA_ENABLED: "1"
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: "http://{{ host_entries.get('paperless', '10.14.24.100') }}:3000"
       PAPERLESS_TIKA_ENDPOINT: http://{{ host_entries.get('paperless', '10.14.24.100') }}:9998
@@ -88,38 +89,14 @@
       - /mnt/apps/docker/paperless/media:/usr/src/paperless/media
       - /mnt/apps/docker/paperless/export:/usr/src/paperless/export
       - /mnt/apps/docker/paperless/consume:/usr/src/paperless/consume
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
-
-- name: Deploy Paperless AI
-  community.docker.docker_container:
-    name: paperless-ai
-    image: clusterzx/paperless-ai:latest
-    ports:
-      - "3501:3000"
-    env:
-      TZ: America/New_York
-      PAPERLESS_API_URL: "{{ paperless_url }}"
-      PAPERLESS_API_TOKEN: "{{ paperless_api_key }}"
-      PAPERLESS_USERNAME: "{{ paperless_username }}"
-      AI_PROVIDER: ollama
-      OLLAMA_API_URL: "http://{{ host_entries.get('ai', '10.14.24.100') }}:11434"
-      OLLAMA_MODEL: gemma4:e2b
-      RAG_SERVICE_URL: http://localhost:8000
-      RAG_SERVICE_ENABLED: "true"
-      SCAN_INTERVAL: "*/30 * * * *"
-      PAPERLESS_URL: "{{ paperless_url }}"
-    volumes:
-      - /mnt/apps/docker/paperless/paperless-ai/data:/app/data
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Paperless GPT
   community.docker.docker_container:
     name: paperless-gpt
-    image: icereed/paperless-gpt:latest
+    image: icereed/paperless-gpt:v0.29.0
     ports:
       - "3002:8080"
     env:
@@ -144,6 +121,6 @@
       # For a full list of configuration options, see the documentation at: https://github.com/icereed/paperless-gpt?tab=readme-ov-file#docker-compose
     volumes:
       - /mnt/apps/docker/paperless/paperless-gpt/prompts:/app/prompts # Mount the prompts directory
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

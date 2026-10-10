@@ -1,7 +1,7 @@
 - name: Deploy Homebox
   community.docker.docker_container:
     name: homebox
-    image: ghcr.io/hay-kot/homebox
+    image: ghcr.io/hay-kot/homebox:0.26.2
     ports:
       - 3155:7745
     volumes:
@@ -10,6 +10,6 @@
       "HBOX_LOG_LEVEL": "info"
       "HBOX_LOG_FORMAT": "text"
       "HBOX_WEB_MAX_UPLOAD_SIZE": "10"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

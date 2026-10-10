@@ -47,13 +47,6 @@
   loop_control:
     loop_var: host
 
-- name: Add Caddy IP to Home Assistant trusted_proxies
-  ansible.builtin.lineinfile:
-    path: "/mnt/apps/docker/homeassistant/config/configuration.yaml"
-    line: "    - {{ host_entries.get('caddy', '10.14.24.100') }}"
-    insertafter: "trusted_proxies:"
-    state: present
-
 - name: Replace MQTT integration IP
   ansible.builtin.replace:
     path: /mnt/apps/docker/homeassistant/config/.storage/core.config_entries
@@ -63,35 +56,35 @@
 - name: Deploy Home Assistant
   community.docker.docker_container:
     name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:stable
+    image: homeassistant/home-assistant:2026.9.4
     volumes:
       - /mnt/apps/docker/homeassistant/config:/config
       - /mnt/data/cameras/:/media/cameras
       - /root/.ssh:/ssh
       - /etc/localtime:/etc/localtime:ro
     network_mode: host
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Mosquitto
   community.docker.docker_container:
     name: mosquitto
-    image: eclipse-mosquitto
+    image: eclipse-mosquitto:2.0.22
     ports:
       - 1883:1883
     volumes:
       - /mnt/apps/docker/mosquitto:/mosquitto
       - /mnt/apps/docker/mosquitto/data:/mosquitto/data
       - /mnt/apps/docker/mosquitto/log:/mosquitto/log
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Zigbee2MQTT
   community.docker.docker_container:
     name: zigbee2mqtt    
-    image: koenkk/zigbee2mqtt
+    image: koenkk/zigbee2mqtt:2.14.2
     ports:
       - 8344:8080
     volumes:
@@ -108,19 +101,19 @@
 - name: Deploy ESPHome
   community.docker.docker_container:
     name: esphome
-    image: ghcr.io/esphome/esphome
+    image: esphome/esphome:2026.9.1
     volumes:
       - /path/to/esphome/config:/config
       - /etc/localtime:/etc/localtime:ro
     network_mode: host
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Music Assistant
   community.docker.docker_container:
     name: music-assistant    
-    image: ghcr.io/music-assistant/server
+    image: ghcr.io/music-assistant/server:2.10.5
     volumes:
       - /mnt/apps/docker/music-assistant/data:/data/
     env:
@@ -129,6 +122,6 @@
       - SYS_ADMIN
       - DAC_READ_SEARCH
     network_mode: host
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

@@ -1,7 +1,7 @@
 - name: Deploy Plex
   community.docker.docker_container:
     name: plex
-    image: plexinc/pms-docker
+    image: plexinc/pms-docker:latest
     ports:
       - 32493:32400
     volumes:
@@ -13,14 +13,14 @@
     env:
       TZ: America/New_York
       PLEX_CLAIM: "{{ plex_claim }}"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Tautulli
   community.docker.docker_container:
     name: tautulli
-    image: lscr.io/linuxserver/tautulli
+    image: lscr.io/linuxserver/tautulli:latest
     ports:
       - 8181:8181
     volumes:
@@ -28,6 +28,6 @@
       - /mnt/apps/docker/tautulli/logs:/logs
     env:
       TZ: America/New_York
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

@@ -5,6 +5,38 @@
   when: item.key in group_names
   loop: "{{ services | dict2items }}"
 
+- name: Deploy Diun
+  community.docker.docker_container:
+    name: diun
+    image: crazymax/diun:latest
+    command: serve
+    volumes:
+      - "./diun/data:/data"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    env: 
+      TZ: "America/New_York"
+      LOG_LEVEL: "info"
+      LOG_JSON: "false"
+      DIUN_WATCH_WORKERS: "20"
+      DIUN_WATCH_SCHEDULE: "0 */6 * * *"
+      DIUN_WATCH_JITTER: "30s"
+      DIUN_PROVIDERS_DOCKER: "true"
+      DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT: "true"
+      DIUN_DEFAULTS_INCLUDETAGS: "latest"
+
+      DIUN_NOTIF_APPRISE_ENDPOINT: "{{ diun_apprise_endpoint }}"
+      DIUN_NOTIF_APPRISE_TOKEN: "apprise"
+      DIUN_NOTIF_APPRISE_TAGS: "{{ diun_apprise_tags }}"
+      DIUN_NOTIF_APPRISE_TIMEOUT: "10s"
+      DIUN_NOTIF_APPRISE_TEMPLATETITLE: '{{ "{{ .Entry.Image.Path }}" }}'
+      DIUN_NOTIF_APPRISE_TEMPLATEBODY: >-
+        The Docker image {{ "{{ .Entry.Image }}" }} has been updated on the host {{ "{{.Meta.Hostname}}" }}. 
+        You can view it here: {{ "{{.Entry.Image.HubLink}}" }}.
+    restart_policy: always
+    container_default_behavior: no_defaults
+  when: item.key in group_names
+  loop: "{{ services | dict2items | selectattr('key', 'in', group_names) | list }}"
+
 - name: Deploy Container service_dispatch
   include_tasks: "deploy_{{ item.key }}.yml"
   when: item.key in group_names
@@ -15,7 +47,7 @@
     containers: true
     images: true
     images_filters:
-      dangling: true
+      dangling: false
     networks: true
     volumes: true
     builder_cache: true

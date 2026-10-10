@@ -1,12 +1,12 @@
 - name: Deploy Ollama Server
   community.docker.docker_container:
     name: ollama-server
-    image: ollama/ollama
+    image: ollama/ollama:0.35.1
     ports:
       - 11434:11434
     volumes:
       - /mnt/apps/docker/ollama:/root/.ollama
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
@@ -24,24 +24,24 @@
 
 - name: Deploy Ollama Web UI
   community.docker.docker_container:
-    name: ollama-webui
-    image: ghcr.io/ollama-webui/ollama-webui:main
+    name: open-webui
+    image: openwebui/open-webui:0.11.4
     ports:
       - 3010:8080
     volumes:
-      - /mnt/apps/docker/ollama/webui:/app/backend/data
+      - /mnt/apps/docker/openwebui/webui:/app/backend/data
     env:
       "OLLAMA_API_BASE_URL": "http://{{ host_entries.get('ai', '10.14.24.100') }}:11434/api"
     etc_hosts:
       host.docker.internal: host-gateway
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
     
 - name: Deploy Piper
   community.docker.docker_container:
     name: piper
-    image: lscr.io/linuxserver/piper
+    image: linuxserver/piper:2.5.2
     ports:
       - 10200:10200
     volumes:
@@ -56,49 +56,46 @@
       "PIPER_NOISEW": "0.333"
       "PIPER_SPEAKER": "0"
       "PIPER_PROCS": "1"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
-- name: Deploy Whisper
+- name: Deploy ONNX ASR
   community.docker.docker_container:
-    name: faster-whisper
-    image: lscr.io/linuxserver/faster-whisper
-    ports:
-      - 10300:10300
+    name: onnx-asr
+    image: ghcr.io/tboby/wyoming-onnx-asr:v0.5.0
+    ports: 
+      - 10301:10300
     volumes:
-      - /mnt/apps/docker/whisper/data:/config
-    env:
-      "PUID": "1000"
-      "PGID": "1000"
-      "TZ": "America/New_York"
-      "WHISPER_MODEL": "tiny-int8"
-      "WHISPER_BEAM": "1"
-      "WHISPER_LANG": "en"
-    pull: true
+      - /mnt/apps/docker/onnx-asr/data:/data
+    command: [
+       "--model-en", "nemo-parakeet-tdt-0.6b-v2",
+      "--uri", "tcp://0.0.0.0:10300"
+    ]
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Speaches
   community.docker.docker_container:
     name: speaches
-    image: ghcr.io/speaches-ai/speaches:latest-cuda
+    image: ghcr.io/speaches-ai/speaches:0.8.1-cuda
     ports:
       - 8677:8000
     volumes:
       - /mnt/apps/docker/speaches/hugging_face_cache:/root/.cache/huggingface/hub
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Openwakeword
   community.docker.docker_container:
     name: openwakeword
-    image: rhasspy/wyoming-openwakeword
+    image: rhasspy/wyoming-openwakeword:2.1.0
     ports:
       - 10400:10400
     volumes:
       - /mnt/apps/docker/openwakeword/config:/config
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

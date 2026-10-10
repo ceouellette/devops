@@ -1,11 +1,8 @@
 - name: Update LXCs
   hosts: lxcs
   tasks:
-    - name: Update Tailscale
-      ansible.builtin.shell:
-        cmd: "tailscale update --yes"
-
     - name: Update and upgrade
       ansible.builtin.apt:
         update_cache: yes
         upgrade: yes
+        autoremove: true

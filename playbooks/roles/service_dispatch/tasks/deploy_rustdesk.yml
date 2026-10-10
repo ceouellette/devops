@@ -1,7 +1,7 @@
 - name: Deploy Rustdesk Server
   community.docker.docker_container:
     name: hbbs
-    image: rustdesk/rustdesk-server:latest
+    image: rustdesk/rustdesk-server:1.1.16
     ports:
       - "21115:21115"  # used for the NAT type test
       - "21116:21116"  # should be enabled both for TCP and UDP. is used for the ID registration and heartbeat service. 21116/TCP is used for TCP hole punching and connection service
@@ -10,20 +10,20 @@
     volumes:
       - /mnt/apps/docker/rustdesk:/root
     command: hbbs
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Rustdesk Relay
   community.docker.docker_container:
     name: hbbr
-    image: rustdesk/rustdesk-server:latest
+    image: rustdesk/rustdesk-server:1.1.16
     ports:
       - "21117:21117"  # used for the relay service
       - "21119:21119"  # used to support web clients
     volumes:
       - /mnt/apps/docker/rustdesk:/root
     command: hbbr
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

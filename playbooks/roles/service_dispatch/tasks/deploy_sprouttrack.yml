@@ -1,7 +1,7 @@
 - name: Deploy Sprout Track
   community.docker.docker_container:
     name: sprout-track
-    image: sprouttrack/sprout-track:latest
+    image: sprouttrack/sprout-track:1.6.7
     ports:
       - 7359:3000
     volumes:
@@ -13,6 +13,6 @@
       NOTIFICATION_LOG_RETENTION_DAYS: "30"
       APP_URL: "https://{{ sprouttrack_root_domain }}"
       ROOT_DOMAIN: "{{ sprouttrack_root_domain }}"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

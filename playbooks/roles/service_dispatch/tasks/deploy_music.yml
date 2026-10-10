@@ -1,25 +1,7 @@
-- name: Deploy Beets Flask
-  community.docker.docker_container:
-    name: beets-flask
-    image: pspitzner/beets-flask:stable
-    ports:
-      - 8345:5001
-    volumes:
-      - /mnt/apps/docker/beets-flask/config:/config
-      - /mnt/data/media/music:/music/imported
-      - /mnt/data/downloads/music:/music/inbox
-    env:
-      TZ: "America/New_York"
-      USER_ID: "1000"
-      GROUP_ID: "1000"
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
-
 - name: Deploy Navidrome
   community.docker.docker_container:
     name: navidrome
-    image: deluan/navidrome:latest
+    image: deluan/navidrome:0.64.2
     ports:
       - 5493:4533
     volumes:
@@ -29,25 +11,6 @@
       ND_LASTFM_APIKEY: "{{ lastfm_apikey }}"
       ND_LASTFM_SECRET: "{{ lastfm_secret }}"
       ND_COVERARTPRIORITY: "cover.*, folder.*, front.*, external, embedded"
-    pull: true
-    restart_policy: always
-    container_default_behavior: no_defaults
-
-- name: Deploy Feishin
-  community.docker.docker_container:
-    name: feishin    
-    image: ghcr.io/jeffvli/feishin
-    ports:
-      - 9344:9180
-    volumes:
-      - /mnt/apps/docker/homepage:/app/config
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    env:
-      SERVER_NAME: navidrome
-      SERVER_LOCK: "true"
-      SERVER_TYPE: navidrome
-      SERVER_URL: "{{ navidrome_url }}"
-      TZ: America/New_York
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

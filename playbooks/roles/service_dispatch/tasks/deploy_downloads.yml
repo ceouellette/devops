@@ -1,7 +1,7 @@
 - name: Deploy Kapowarr
   community.docker.docker_container:
     name: kapowarr
-    image: mrcas/kapowarr:latest
+    image: mrcas/kapowarr:v1.3.2
     ports:
       - 5656:5656
     volumes:
@@ -10,7 +10,38 @@
       - /mnt/data/downloads:/app/temp_downloads
     env:
       "TZ": "America/New_York"
-    pull: true
+    pull: missing
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy OctoFiesta
+  community.docker.docker_container:
+    name: octo-fiesta
+    image: ghcr.io/v1ck3s/octo-fiesta:v0.11
+    ports:
+      - 5274:8080
+    volumes:
+      - /mnt/apps/docker/octofiesta/config:/config
+      - /mnt/data/media/music:/app/downloads
+    env:
+      Subsonic__Url: "{{ navidrome_url }}"
+      Subsonic__AdminUsername: "{{ navidrome_user }}"
+      Subsonic__AdminPassword: "{{ navidrome_password }}"
+      Library__DownloadPath: "/app/downloads"
+      Deezer__Arl: "{{ deezer_arl }}"
+      Subsonic__DisableLibraryScan: "false"
+
+      # Folder template for organizing downloaded files (optional)
+      # Default: {artist}/{album}/{track} - {title}
+      # Available placeholders: {artistLetter}, {artist}, {album}, {title}, {track}, {disc}, {year}, {genre}, {quality}
+      # The last segment is the file name (extension is added automatically), slashes separate folder levels
+      # Examples:
+      #   {artist}/{album}/{track} - {title}
+      #   {artistLetter}/{artist}/{album}/{track} - {title}
+      #   {artist}/[{year}] {album} ({quality})/{track} - {title}
+      #   {artist} - {year} - {album}/{disc}-{track} - {title}
+      Subsonic__FolderTemplate: "{artist}/{album}/{track} {title}"
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
@@ -26,7 +57,7 @@
 #       - /mnt/data/downloads:/downloads
 #     env:
 #       TZ: America/New_York
-#     pull: true
+#     pull: missing
 #     restart_policy: always
 #     container_default_behavior: no_defaults
 
@@ -45,7 +76,7 @@
 # #       SYSTEM_PASSWORD: "{{ navidrome_password }}"
 # #       DOWNLOAD_SERVICES: "youtube"
 # #       WEEKLY_EXPLORATION_SCHEDULE: "15 00 * * 2"
-# #     pull: true
+# #     pull: missing
 # #     restart_policy: always
 # #     container_default_behavior: no_defaults
 
@@ -63,7 +94,7 @@
 #       secret_key: "{{ sonobarr_secret }}"
 #       lidarr_address: "{{ lidarr_address }}"
 #       lidarr_api_key: "{{ lidarr_api_key }}"
-#     pull: true
+#     pull: missing
 #     restart_policy: always
 #     container_default_behavior: no_defaults
 
@@ -80,7 +111,7 @@
 #     env:
 #       lidarr_address: "{{ lidarr_address }}"
 #       lidarr_api_key: "{{ lidarr_api_key }}"
-#     pull: true
+#     pull: missing
 #     restart_policy: always
 #     container_default_behavior: no_defaults
 
@@ -100,7 +131,7 @@
 #       - /mnt/data/downloads/metube:/downloads
 #     env:
 #       OUTPUT_TEMPLATE_PLAYLIST: "%(artist)s/%(playlist_title)s/%(title)s.%(ext)s"
-#     pull: true
+#     pull: missing
 #     restart_policy: always
 #     container_default_behavior: no_defaults
 

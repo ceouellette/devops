@@ -1,7 +1,7 @@
 - name: Deploy Crafty
   community.docker.docker_container:
     name: crafty_container
-    image: registry.gitlab.com/crafty-controller/crafty-4
+    image: arcadiatechnology/crafty-4:4.11.0
     ports:
       - 8487:8443 # HTTPS
       - 8122:8123 # DYNMAP
@@ -17,18 +17,6 @@
       - /mnt/apps/docker/crafty/import:/crafty/import
     env:
       TZ: America/New_York
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
-
-# - name: Deploy Crafty Reverse Proxy
-#   community.docker.docker_container:
-#     name: craftyreverseproxy
-#     image: andreicerbulescu/craftyreverseproxy
-#     ports:
-#       - 3620:3620
-#     volumes:
-#       - /mnt/apps/docker/craftyreverseproxy:/craftyproxy
-#     pull: true
-#     restart_policy: always
-#     container_default_behavior: no_defaults

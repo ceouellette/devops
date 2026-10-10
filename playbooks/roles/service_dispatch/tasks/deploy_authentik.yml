@@ -13,7 +13,7 @@
 - name: Deploy Pangolin Newt
   community.docker.docker_container:
     name: newt
-    image: fosrl/newt
+    image: fosrl/newt:1.18
     env: 
       PANGOLIN_ENDPOINT: "{{ pangolin_endpoint }}"
       NEWT_ID: "{{ newt_authentik_id }}"
@@ -33,17 +33,32 @@
       POSTGRES_DB: authentik
       POSTGRES_PASSWORD: "{{ authentik_pg_pass }}"
       POSTGRES_USER: authentik
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authentik -d authentik"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 2m
     restart_policy: always
     container_default_behavior: no_defaults
+
+- name: Wait for Postgres to become healthy
+  community.docker.docker_container_info:
+    name: authentik-postgresql
+  register: postgres_info
+  until:
+    - postgres_info.exists
+    - postgres_info.container.State.Health.Status == "healthy"
+  retries: 10
+  delay: 5
 
 - name: Deploy Authentik Server
   community.docker.docker_container:
     name: authentik-server
-    image: ghcr.io/goauthentik/server:2026.5.2
+    image: ghcr.io/goauthentik/server:2026.8
     command: ["server"]
     ports:
       - 9000:9000
-      # - 9443:9443
     volumes:
       - /mnt/apps/docker/authentik/data:/data
       - /mnt/apps/docker/authentik/custom-templates:/templates
@@ -53,13 +68,14 @@
       AUTHENTIK_POSTGRESQL__PASSWORD: "{{ authentik_pg_pass }}"
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_SECRET_KEY: "{{ authentik_secret_key }}"
+      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: "100.64.0.0/10, 10.0.0.0/8, 172.17.0.0/16"
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Authentik Worker
   community.docker.docker_container:
     name: authentik-worker
-    image: ghcr.io/goauthentik/server:2026.5.2
+    image: ghcr.io/goauthentik/server:2026.8
     command: ["worker"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock

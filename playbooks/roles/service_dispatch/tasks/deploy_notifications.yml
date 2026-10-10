@@ -1,7 +1,7 @@
 - name: Deploy Apprise
   community.docker.docker_container:
     name: apprise
-    image: caronc/apprise:latest
+    image: caronc/apprise:2.0.1
     env: 
       APPRISE_STATEFUL_MODE: "simple"
       APPRISE_WORKER_COUNT: "1"
@@ -11,14 +11,14 @@
     volumes:
       - /mnt/apps/docker/apprise/config:/config
       - /mnt/apps/docker/apprise/attach:/attach
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy ntfy
   community.docker.docker_container:
     name: ntfy
-    image: binwiederhier/ntfy
+    image: binwiederhier/ntfy:v2.28.0
     command: ["serve"]
     env:
       TZ: "America/New_York"
@@ -27,3 +27,6 @@
     volumes:
       - /mnt/apps/docker/ntfy/cache:/var/cache/ntfy
       - /mnt/apps/docker/ntfy/data:/etc/ntfy
+    pull: missing
+    restart_policy: always
+    container_default_behavior: no_defaults

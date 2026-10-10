@@ -9,6 +9,8 @@ services:
   adguard:
     vmid: 101
     ip: 10.14.24.101
+    host_uid: 101101
+    host_gid: 101101
     apps_mounted: true
     data_mounted: false
     cores: 4
@@ -19,6 +21,8 @@ services:
   ai:
     vmid: 102
     ip: 10.14.24.102
+    host_uid: 101102
+    host_gid: 101102
     apps_mounted: true
     data_mounted: false
     cores: 8
@@ -26,9 +30,23 @@ services:
     swap: 1024
     disk_size: 64G
 
-  backups:
+  authentik:
     vmid: 103
     ip: 10.14.24.103
+    host_uid: 101103
+    host_gid: 101103
+    apps_mounted: true
+    data_mounted: false
+    cores: 2
+    ram: 2048
+    swap: 1024
+    disk_size: 16G
+
+  backups:
+    vmid: 104
+    ip: 10.14.24.104
+    host_uid: 101104
+    host_gid: 101104
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -37,8 +55,10 @@ services:
     disk_size: 8G
 
   books:
-    vmid: 104
-    ip: 10.14.24.104
+    vmid: 105
+    ip: 10.14.24.105
+    host_uid: 101105
+    host_gid: 101105
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -47,8 +67,10 @@ services:
     disk_size: 16G
 
   budget:
-    vmid: 105
-    ip: 10.14.24.105
+    vmid: 106
+    ip: 10.14.24.106
+    host_uid: 101106
+    host_gid: 101106
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -57,8 +79,10 @@ services:
     disk_size: 8G
 
   caddy:
-    vmid: 106
-    ip: 10.14.24.106
+    vmid: 107
+    ip: 10.14.24.107
+    host_uid: 101107
+    host_gid: 101107
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -67,8 +91,10 @@ services:
     disk_size: 10G
 
   cameras:
-    vmid: 107
-    ip: 10.14.24.107
+    vmid: 108
+    ip: 10.14.24.108
+    host_uid: 101108
+    host_gid: 101108
     apps_mounted: true
     data_mounted: true
     cores: 6
@@ -77,8 +103,10 @@ services:
     disk_size: 24G
 
   downloads:
-    vmid: 108
-    ip: 10.14.24.108
+    vmid: 109
+    ip: 10.14.24.109
+    host_uid: 101109
+    host_gid: 101109
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -87,8 +115,10 @@ services:
     disk_size: 8G
 
   files:
-    vmid: 109
-    ip: 10.14.24.109
+    vmid: 110
+    ip: 10.14.24.110
+    host_uid: 101110
+    host_gid: 101110
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -97,8 +127,10 @@ services:
     disk_size: 32G
 
   homeassistant:
-    vmid: 110
-    ip: 10.14.24.110
+    vmid: 111
+    ip: 10.14.24.111
+    host_uid: 101111
+    host_gid: 101111
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -106,19 +138,11 @@ services:
     swap: 512
     disk_size: 24G
 
-  homebox:
-    vmid: 111
-    ip: 10.14.24.111
-    apps_mounted: true
-    data_mounted: false
-    cores: 1
-    ram: 512
-    swap: 512
-    disk_size: 8G
-
   homepage:
     vmid: 112
     ip: 10.14.24.112
+    host_uid: 101112
+    host_gid: 101112
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -129,6 +153,8 @@ services:
   immich:
     vmid: 113
     ip: 10.14.24.113
+    host_uid: 101113
+    host_gid: 101113
     apps_mounted: true
     data_mounted: true
     cores: 4
@@ -139,6 +165,8 @@ services:
   minecraft:
     vmid: 114
     ip: 10.14.24.114
+    host_uid: 101114
+    host_gid: 101114
     apps_mounted: true
     data_mounted: false
     cores: 9
@@ -149,6 +177,8 @@ services:
   music:
     vmid: 115
     ip: 10.14.24.115
+    host_uid: 101115
+    host_gid: 101115
     apps_mounted: true
     data_mounted: true
     cores: 2
@@ -156,9 +186,23 @@ services:
     swap: 512
     disk_size: 8G
 
-  paperless:
+  notifications:
     vmid: 116
     ip: 10.14.24.116
+    host_uid: 101116
+    host_gid: 101116
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  paperless:
+    vmid: 117
+    ip: 10.14.24.117
+    host_uid: 101117
+    host_gid: 101117
     apps_mounted: true
     data_mounted: true
     cores: 3
@@ -166,69 +210,11 @@ services:
     swap: 2048
     disk_size: 32G
 
-  plex:
-    vmid: 117
-    ip: 10.14.24.117
-    apps_mounted: true
-    data_mounted: true
-    cores: 1
-    ram: 1024
-    swap: 512
-    disk_size: 8G
-
   phones:
     vmid: 118
     ip: 10.14.24.118
-    apps_mounted: true
-    data_mounted: false
-    cores: 1
-    ram: 512
-    swap: 512
-    disk_size: 8G
-
-  rustdesk:
-    vmid: 119
-    ip: 10.14.24.119
-    apps_mounted: true
-    data_mounted: false
-    cores: 1
-    ram: 512
-    swap: 512
-    disk_size: 8G
-
-  wbo:
-    vmid: 120
-    ip: 10.14.24.120
-    apps_mounted: true
-    data_mounted: false
-    cores: 1
-    ram: 512
-    swap: 512
-    disk_size: 8G
-
-  authentik:
-    vmid: 121
-    ip: 10.14.24.121
-    apps_mounted: true
-    data_mounted: false
-    cores: 2
-    ram: 2048
-    swap: 1024
-    disk_size: 16G
-
-  sprouttrack:
-    vmid: 122
-    ip: 10.14.24.122
-    apps_mounted: true
-    data_mounted: false
-    cores: 1
-    ram: 512
-    swap: 512
-    disk_size: 8G
-
-  notifications:
-    vmid: 123
-    ip: 10.14.24.123
+    host_uid: 101118
+    host_gid: 101118
     apps_mounted: true
     data_mounted: false
     cores: 1
@@ -237,19 +223,60 @@ services:
     disk_size: 8G
 
   recipes:
-    vmid: 124
-    ip: 10.14.24.124
+    vmid: 119
+    ip: 10.14.24.119
+    host_uid: 101119
+    host_gid: 101119
     apps_mounted: true
     data_mounted: false
     cores: 1
     ram: 512
     swap: 512
     disk_size: 8G
-    
+
+  rustdesk:
+    vmid: 120
+    ip: 10.14.24.120
+    host_uid: 101120
+    host_gid: 101120
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  sprouttrack:
+    vmid: 121
+    ip: 10.14.24.121
+    host_uid: 101121
+    host_gid: 101121
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
+  wbo:
+    vmid: 122
+    ip: 10.14.24.122
+    host_uid: 101122
+    host_gid: 101122
+    apps_mounted: true
+    data_mounted: false
+    cores: 1
+    ram: 512
+    swap: 512
+    disk_size: 8G
+
 
 pubkey_to_add: ""
 pm_container_base_password: ""
 cloudflare_zone: ""
+cloudflare_dns_api_token: ""
+diun_apprise_endpoint: ""
+diun_apprise_tags: ""
 ansible_cloudflare_key: ""
 caddy_cloudflare_key: ""
 newt_authentik_id: ""
@@ -272,6 +299,7 @@ immich_monitor_api_key: ""
 immich_monitor_dest_webhook: ""
 paperless_postgres_password: ""
 paperless_api_key: ""
+paperless_secret_key: ""
 paperless_username: ""
 paperless_url: ""
 ollama_url: ""
@@ -288,6 +316,7 @@ homepage_domain: ""
 navidrome_url: ""
 navidrome_user: ""
 navidrome_password: ""
+deezer_arl: ""
 lidarr_address: ""
 lidarr_api_key: ""
 sonobarr_secret: ""
@@ -299,3 +328,7 @@ spotify_client_secret: ""
 sprouttrack_notif_secret: ""
 sprouttrack_root_domain: ""
 mealie_base_domain: ""
+bookorbit_url: ""
+bookorbit_pg_pass: ""
+bookorbit_bootstrap_token: ""
+bookorbit_jwt_secret: ""

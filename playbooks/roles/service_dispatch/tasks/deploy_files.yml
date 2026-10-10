@@ -13,16 +13,32 @@
 - name: Deploy Filebrowser
   community.docker.docker_container:
     name: filebrowser
-    image: hurlenko/filebrowser
+    image: hurlenko/filebrowser:latest
     ports:
       - 8452:8080
     volumes:
       - /mnt/data:/data/data
       - /mnt/apps:/data/apps
       - /mnt/apps/docker/filebrowser/config:/config
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
+
+# - name: Deploy Filebrowser Quantum
+#   community.docker.docker_container:
+#     name: filebrowser
+#     image: gtstef/filebrowser:stable
+#     ports:
+#       - 8452:8080
+#     volumes:
+#       - /mnt/data:/files/data
+#       - /mnt/apps:/files/apps
+#       - /mnt/apps/docker/filebrowser_quantum/data:/home/filebrowser/data
+#     env:
+#       FILEBROWSER_DATABASE: "/home/filebrowser/data/filebrowser.db"
+#     pull: missing
+#     restart_policy: always
+#     container_default_behavior: no_defaults
 
 - name: Deploy Seafile DB
   community.docker.docker_container:
@@ -36,7 +52,7 @@
       MARIADB_AUTO_UPGRADE: "1"
     volumes:
       - /mnt/apps/docker/seafile/mysql:/var/lib/mysql
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
@@ -46,14 +62,14 @@
     image: redis:7
     ports:
       - 6379:6379
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Seafile
   community.docker.docker_container:
     name: seafile
-    image: seafileltd/seafile-mc:13.0-latest
+    image: seafileltd/seafile-mc:13.0.28
     ports:
       - "8000:80"
     volumes:
@@ -99,14 +115,14 @@
       INIT_SEAFILE_ADMIN_EMAIL: "{{ seafile_admin_email }}"
       INIT_SEAFILE_ADMIN_PASSWORD: "{{ seafile_password }}"
       INIT_SEAFILE_MYSQL_ROOT_PASSWORD: "{{ seafile_password }}"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy SeaDoc
   community.docker.docker_container:
     name: seadoc
-    image: seafileltd/sdoc-server:2.0-latest
+    image: seafileltd/sdoc-server:2.0.9
     volumes:
       - /mnt/apps/docker/seadoc/data:/shared
     ports:
@@ -123,14 +139,14 @@
       SDOC_SERVER_HOSTNAME: "{{ seadoc_server_hostname }}"
       SEAFILE_SERVICE_URL: "https://{{ seafile_server_hostname }}"
       SEAHUB_SERVICE_URL: "https://{{ seafile_server_hostname }}"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy OnlyOffice
   community.docker.docker_container:
     name: onlyoffice
-    image: onlyoffice/documentserver:8.1.0.1
+    image: onlyoffice/documentserver:9.4.0.1
     ports:
       - "6233:80"
     env:
@@ -144,6 +160,6 @@
       - /mnt/apps/docker/onlyoffice/logs:/var/log/onlyoffice
       - /mnt/apps/docker/onlyoffice/data:/var/www/onlyoffice/Data
       - /mnt/apps/docker/onlyoffice/lib:/var/lib/onlyoffice
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

@@ -24,7 +24,7 @@
       POSTGRES_DB: immich
       POSTGRES_INITDB_ARGS: '--data-checksums'
       DB_STORAGE_TYPE: 'HDD'
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
@@ -34,14 +34,14 @@
     image: docker.io/redis:6.2-alpine@sha256:e3b17ba9479deec4b7d1eeec1548a253acc5374d68d3b27937fcfe4df8d18c7e
     ports:
       - 6379:6379
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Immich Server
   community.docker.docker_container:
     name: immich_server
-    image: ghcr.io/immich-app/immich-server:release
+    image: ghcr.io/immich-app/immich-server:v3.2.4
     ports:
       - 2283:2283
     volumes:
@@ -53,31 +53,31 @@
       DB_HOSTNAME: "{{ host_entries.get('immich', '10.14.24.100') }}"
       REDIS_HOSTNAME: "{{ host_entries.get('immich', '10.14.24.100') }}"
       DB_PASSWORD: "{{ immich_postgres_password }}"
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Immich Machine Learning
   community.docker.docker_container:
     name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:release
+    image: ghcr.io/immich-app/immich-machine-learning:v3.2.4
     ports:
       - 3003:3003
     volumes:
       - /mnt/apps/docker/immich/cache:/cache
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
 - name: Deploy Immich Kiosk
   community.docker.docker_container:
     name: immich_kiosk
-    image: ghcr.io/damongolding/immich-kiosk:latest
+    image: ghcr.io/damongolding/immich-kiosk:0.44.2
     ports:
       - 3902:3000
     volumes:
       - /mnt/apps/docker/immich_kiosk/config:/config
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
 
@@ -96,6 +96,7 @@
     volumes:
       - /mnt/apps/docker/immich_monitor/data:/data
     env:
+      TZ: "America/New_York"
       API_URL: "{{ immich_monitor_api_url }}"
       API_KEY: "{{ immich_monitor_api_key }}"
       WEBHOOK_URL: "{{ immich_monitor_dest_webhook }}"

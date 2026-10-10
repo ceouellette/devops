@@ -1,11 +1,11 @@
 - name: Deploy Actual Budget
   community.docker.docker_container:
     name: actualbudget
-    image: docker.io/actualbudget/actual-server
+    image: actualbudget/actual-server:26.10.0
     ports:
       - 5006:5006
     volumes:
       - /mnt/apps/docker/actualbudget/data:/data
-    pull: true
+    pull: missing
     restart_policy: always
     container_default_behavior: no_defaults

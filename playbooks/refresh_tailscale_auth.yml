@@ -1,0 +1,14 @@
+- name: tailscale logout
+  hosts: lxcs
+  tasks:
+    - name: Update Tailscale
+      ansible.builtin.shell:
+        cmd: "tailscale logout"
+
+- name: Connect LXCs to Tailscale
+  hosts: lxcs
+  gather_facts: false
+  tasks:
+  - name: Authenticate using auth_key
+    ansible.builtin.shell:
+      cmd: "tailscale up --auth-key={{ tailscale_auth_key }}"
