@@ -1,7 +1,7 @@
 - name: Deploy Homepage
   community.docker.docker_container:
     name: homepage    
-    image: gethomepage/homepage:v2.4.0
+    image: gethomepage/homepage:v2.10.0
     ports:
       - 3223:3000
     volumes:

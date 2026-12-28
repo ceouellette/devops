@@ -37,6 +37,24 @@
     pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
+
+- name: Deploy llama.cpp
+  community.docker.docker_container:
+    name: llama.cpp
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/kfd:/dev/kfd
+    volumes:
+      - ./models:/root/.cache/llama.cpp/
+    ports:
+      - 11434:8080
+    restart: always
+    environment:
+      GGML_VK_VISIBLE_DEVICES: 1
+    command:
+      - "--models-preset"
+      - "/root/.cache/llama.cpp/config.ini"
     
 - name: Deploy Piper
   community.docker.docker_container:
@@ -46,11 +64,12 @@
       - 10200:10200
     volumes:
       - /mnt/apps/docker/piper/config:/config
+      - /mnt/apps/docker/piper/piper_scripts:/custom-cont-init.d:ro
     env:
       "PUID": "1000"
       "PGID": "1000"
       "TZ": "America/New_York"
-      "PIPER_VOICE": "en_US-ryan-medium"
+      "PIPER_VOICE": "en_US-gort-medium"
       "PIPER_LENGTH": "1.0"
       "PIPER_NOISE": "0.667"
       "PIPER_NOISEW": "0.333"

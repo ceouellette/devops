@@ -9,6 +9,7 @@
       loop_var: pair
     vars:
       passthrough_lines:
+        - "lxc.cgroup2.devices.allow: c 189:* rwm"
         - "lxc.mount.entry: /dev/dri dev/dri none bind,optional,create=dir"
         - "lxc.mount.entry: /dev/bus/usb dev/bus/usb none bind,optional,create=dir 0,0"
       vmid: "{{ pair.0 }}"
@@ -44,7 +45,7 @@
 - name: Deploy Frigate
   community.docker.docker_container:
     name: frigate    
-    image: ghcr.io/blakeblackshear/frigate:0.18.0
+    image: ghcr.io/blakeblackshear/frigate:0.18.4
     ports:
       - "8971:8971"
       - "5077:5000" # Internal unauthenticated access. Expose carefully.
@@ -66,4 +67,14 @@
     pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
-        
+
+- name: Deploy Scrypted
+  community.docker.docker_container:
+    name: scrypted
+    image: koush/scrypted:v0.150.0-noble-full
+    network_mode: host
+    volumes:
+      - /mnt/apps/docker/scrypted:/server/volume
+    pull: missing
+    restart_policy: always
+    container_default_behavior: no_defaults

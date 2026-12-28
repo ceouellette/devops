@@ -5,9 +5,9 @@
     volumes:
       - /mnt/data/backups:/restic
       - /mnt/data/backups/tmp-for-restore:/tmp-for-restore
+      - /mnt/data/backups/mount_point:/mount_point:shared
       - /mnt/apps:/mnt/volumes/apps:ro
       - /mnt/data/media:/mnt/volumes/data/media:ro
-      - /mnt/data/music:/mnt/volumes/data/music:ro
       # Only use below line for taking backup on removable hard drive with 'restic -r /mnt/usb/restic_repo/ backup /mnt/volumes/'
       # - /mnt/usb/restic_repo:/mnt/usb/restic_repo
     env:
@@ -27,8 +27,12 @@
         --keep-monthly 6
         --group-by paths,tags
       "TZ": "America/New_York"
+    devices:
+      - /dev/fuse:/dev/fuse
     security_opts:
-      - no-new-privileges:true
+      - apparmor:unconfined
+    capabilities:
+      - SYS_ADMIN
     pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
@@ -38,7 +42,7 @@
     name: restic-prune
     image: mazzolino/restic:1.8.2
     env:
-      "RUN_ON_STARTUP": "true"
+      "RUN_ON_STARTUP": "false"
       "PRUNE_CRON": "0 0 4 * * *"
       "RESTIC_REPOSITORY": "/restic"
       "RESTIC_PASSWORD": "{{ restic_password }}"

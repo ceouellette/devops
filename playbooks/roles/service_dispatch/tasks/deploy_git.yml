@@ -1,0 +1,19 @@
+- name: Deploy Forgejo
+  community.docker.docker_container:
+    name: forgejo
+    image: codeberg.org/forgejo/forgejo:17.0.5
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    volumes:
+      - /mnt/apps/docker/forgejo:/data
+    env:
+      TZ: America/New_York
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__server__SSH_PORT: "2222"
+      FORGEJO__server__DOMAIN: "{{ forgejo_url }}"
+      FORGEJO__server__ROOT_URL: "https://{{ forgejo_url }}/"
+    pull: missing
+    restart_policy: always
+    container_default_behavior: no_defaults

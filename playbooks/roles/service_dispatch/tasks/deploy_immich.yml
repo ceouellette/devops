@@ -41,7 +41,7 @@
 - name: Deploy Immich Server
   community.docker.docker_container:
     name: immich_server
-    image: ghcr.io/immich-app/immich-server:v3.2.4
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     ports:
       - 2283:2283
     volumes:
@@ -60,7 +60,7 @@
 - name: Deploy Immich Machine Learning
   community.docker.docker_container:
     name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:v3.2.4
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.0
     ports:
       - 3003:3003
     volumes:
@@ -72,7 +72,7 @@
 - name: Deploy Immich Kiosk
   community.docker.docker_container:
     name: immich_kiosk
-    image: ghcr.io/damongolding/immich-kiosk:0.44.2
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1
     ports:
       - 3902:3000
     volumes:

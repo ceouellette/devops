@@ -69,7 +69,7 @@
 - name: Deploy Seafile
   community.docker.docker_container:
     name: seafile
-    image: seafileltd/seafile-mc:13.0.28
+    image: seafileltd/seafile-mc:13.0.29
     ports:
       - "8000:80"
     volumes:
@@ -122,7 +122,7 @@
 - name: Deploy SeaDoc
   community.docker.docker_container:
     name: seadoc
-    image: seafileltd/sdoc-server:2.0.9
+    image: seafileltd/sdoc-server:2.0.11
     volumes:
       - /mnt/apps/docker/seadoc/data:/shared
     ports:
@@ -146,7 +146,7 @@
 - name: Deploy OnlyOffice
   community.docker.docker_container:
     name: onlyoffice
-    image: onlyoffice/documentserver:9.4.0.1
+    image: onlyoffice/documentserver:10.0.0.1
     ports:
       - "6233:80"
     env:

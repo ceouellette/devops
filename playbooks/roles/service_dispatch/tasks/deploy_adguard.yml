@@ -1,7 +1,7 @@
 - name: Deploy AdGuard
   community.docker.docker_container:
     name: adguardhome
-    image: adguard/adguardhome:v0.107.79
+    image: adguard/adguardhome:v1.0.2
     network_mode: host
     volumes:
       - /mnt/apps/docker/adguardhome/work:/opt/adguardhome/work

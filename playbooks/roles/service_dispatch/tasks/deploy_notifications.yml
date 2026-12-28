@@ -1,7 +1,7 @@
 - name: Deploy Apprise
   community.docker.docker_container:
     name: apprise
-    image: caronc/apprise:2.0.1
+    image: caronc/apprise:2.4.0
     env: 
       APPRISE_STATEFUL_MODE: "simple"
       APPRISE_WORKER_COUNT: "1"
@@ -18,7 +18,7 @@
 - name: Deploy ntfy
   community.docker.docker_container:
     name: ntfy
-    image: binwiederhier/ntfy:v2.28.0
+    image: binwiederhier/ntfy:v2.38.4
     command: ["serve"]
     env:
       TZ: "America/New_York"

@@ -1,0 +1,130 @@
+# - name: Create FreePBX Docker network
+#   community.docker.docker_network:
+#     name: freepbx_defaultnet
+#     driver: bridge
+#     driver_options:
+#       com.docker.network.bridge.name: freepbxint
+#     ipam_config:
+#       - subnet: 172.18.0.0/16
+#         gateway: 172.18.0.1
+#     state: present
+
+# - name: Start MariaDB
+#   community.docker.docker_container:
+#     name: freepbx-db
+#     image: mariadb:10.11
+#     state: started
+#     restart_policy: always
+#     recreate: false
+#     env:
+#       MYSQL_ROOT_PASSWORD: "{{ freepbx_mysql_root_password }}"
+#       MYSQL_USER: freepbxuser
+#       MYSQL_PASSWORD: "{{ freepbx_mysql_password }}"
+#     volumes:
+#       - "/mnt/apps/docker/freepbx/mysql:/var/lib/mysql"
+#       - "/mnt/apps/docker/freepbx/config/my.cnf:/etc/mysql/my.cnf:ro"
+#       - "/mnt/apps/docker/freepbx/config/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"
+#     networks:
+#       - name: freepbx_defaultnet
+#         ipv4_address: 172.18.0.10
+#     healthcheck:
+#       test:
+#         - CMD
+#         - healthcheck.sh
+#         - --connect
+#         - --innodb_initialized
+#       start_period: 30s
+#       interval: 10s
+#       timeout: 5s
+#       retries: 3
+#     comparisons:
+#       env: strict
+
+# - name: Wait for MariaDB health
+#   community.docker.docker_container_info:
+#     name: freepbx-db
+#   register: freepbx_db_info
+#   until:
+#     - freepbx_db_info.exists
+#     - freepbx_db_info.container.State.Health.Status | default('') == 'healthy'
+#   retries: 60
+#   delay: 5
+
+# - name: Start FreePBX
+#   community.docker.docker_container:
+#     name: freepbx
+#     image: escomputers/freepbx:17-nofail2ban
+#     state: started
+#     restart_policy: always
+#     network_mode: host
+#     env:
+#       DB_HOST: "172.18.0.10"
+#       DB_USER: freepbxuser
+#       DB_PASS: "{{ freepbx_mysql_password }}"
+#       POSTFIX_SASL_PASSWD: "{{ freepbx_postfix_sasl_passwd }}"
+#       TZ: "America/New_York"
+#       RTP_START: "16384"
+#       RTP_END: "32767"
+#     volumes:
+#       - "/mnt/apps/docker/freepbx/run.sh:/run.sh"
+#       # - "/mnt/apps/docker/freepbx/var:/var"
+#       # - "/mnt/apps/docker/freepbx/etc:/etc"
+#     healthcheck:
+#       test:
+#         - CMD-SHELL
+#         - |
+#           timeout 5s asterisk -rx 'core waitfullybooted' |
+#             grep -Fq 'Asterisk has fully booted.' || exit 1
+
+#           if [ -f /etc/freepbx.conf ]; then
+#             path=/admin/config.php
+#           elif [ ! -f /var/www/html/admin/config.php ]; then
+#             path=/
+#           else
+#             exit 1
+#           fi
+
+#           for scheme in http https; do
+#             status=$$(curl --silent --insecure --max-time 5 \
+#               --noproxy '*' \
+#               --output /dev/null --write-out '%{http_code}' \
+#               "$$scheme://127.0.0.1$$path") || continue
+
+#             case "$$status" in
+#               200|301|302|303|307|308) exit 0 ;;
+#             esac
+#           done
+
+#           echo 'Neither HTTP nor HTTPS returned an accepted status.' >&2
+#           exit 1
+#       start_period: 10m
+#       interval: 10s
+#       timeout: 20s
+#       retries: 3
+#     comparisons:
+#       env: strict
+
+# - name: Start Fail2Ban
+#   community.docker.docker_container:
+#     name: fail2ban
+#     image: lscr.io/linuxserver/fail2ban:latest
+#     state: started
+#     restart_policy: unless-stopped
+#     network_mode: host
+#     capabilities:
+#       - NET_ADMIN
+#       - NET_RAW
+#     env:
+#       PUID: "1000"
+#       PGID: "2000"
+#       TZ: "America/New_York"
+#     volumes:
+#       - "/mnt/apps/docker/freepbx/var:/remotelogs/freepbx:ro"
+#       - "/mnt/apps/docker/freepbx/fail2ban/jail.local:/config/fail2ban/jail.local"
+#       - "/mnt/apps/docker/freepbx/fail2ban/asterisk.conf:/config/fail2ban/filter.d/asterisk.conf"
+
+
+
+
+
+
