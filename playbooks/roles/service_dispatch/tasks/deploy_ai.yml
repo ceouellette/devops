@@ -38,23 +38,23 @@
     restart_policy: always
     container_default_behavior: no_defaults
 
-- name: Deploy llama.cpp
-  community.docker.docker_container:
-    name: llama.cpp
-    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
-    devices:
-      - /dev/dri:/dev/dri
-      - /dev/kfd:/dev/kfd
-    volumes:
-      - ./models:/root/.cache/llama.cpp/
-    ports:
-      - 11434:8080
-    restart: always
-    environment:
-      GGML_VK_VISIBLE_DEVICES: 1
-    command:
-      - "--models-preset"
-      - "/root/.cache/llama.cpp/config.ini"
+# - name: Deploy llama.cpp
+#   community.docker.docker_container:
+#     name: llama.cpp
+#     image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+#     devices:
+#       - /dev/dri:/dev/dri
+#       - /dev/kfd:/dev/kfd
+#     volumes:
+#       - ./models:/root/.cache/llama.cpp/
+#     ports:
+#       - 11434:8080
+#     restart: always
+#     environment:
+#       GGML_VK_VISIBLE_DEVICES: 1
+#     command:
+#       - "--models-preset"
+#       - "/root/.cache/llama.cpp/config.ini"
     
 - name: Deploy Piper
   community.docker.docker_container:

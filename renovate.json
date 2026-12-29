@@ -1,0 +1,40 @@
+
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["ansible"],
+
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Renovate Dashboard",
+  "assignees": ["cole"],
+  "labels": ["renovate"],
+  "configMigration": true,
+  "prHourlyLimit": 0,
+
+  "hostRules": [
+    {
+      "matchHost": "docker.io",
+      "concurrentRequestLimit": 2
+    }
+  ],
+
+  "packageRules": [
+    {
+      "description": "Keep all Redis and database images at their existing versions",
+      "matchManagers": ["ansible"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "redis",
+        "docker.io/redis",
+        "docker.io/library/redis",
+        "postgres",
+        "docker.io/postgres",
+        "docker.io/library/postgres",
+        "ghcr.io/immich-app/postgres",
+        "mariadb",
+        "docker.io/library/mariadb"
+      ],
+      "enabled": false
+    }
+  ]
+}

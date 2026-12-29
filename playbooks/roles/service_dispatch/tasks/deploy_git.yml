@@ -17,3 +17,40 @@
     pull: missing
     restart_policy: always
     container_default_behavior: no_defaults
+
+- name: Create Forgejo runner network
+  community.docker.docker_network:
+    name: forgejo_runner
+    state: present
+
+- name: Deploy Docker-in-Docker
+  community.docker.docker_container:
+    name: dind
+    image: docker:dind
+    privileged: true
+    command:
+      - dockerd
+      - -H
+      - tcp://0.0.0.0:2375
+      - --tls=false
+    networks:
+      - name: forgejo_runner
+        aliases:
+          - docker-in-docker
+    restart_policy: always
+    container_default_behavior: no_defaults
+
+- name: Deploy Forgejo Runner
+  community.docker.docker_container:
+    name: runner
+    image: data.forgejo.org/forgejo/runner:13.3.0
+    env:
+      DOCKER_HOST: tcp://docker-in-docker:2375
+    volumes:
+      - /mnt/apps/docker/forgejo/runner/data:/data
+      - /mnt/apps/docker/forgejo/runner/config.yaml:/config.yaml
+    networks:
+      - name: forgejo_runner
+    command: 'forgejo-runner daemon --config /config.yaml'
+    restart_policy: always
+    container_default_behavior: no_defaults
